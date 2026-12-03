@@ -1,6 +1,6 @@
 # Version 1.0 test handoff
 
-Version 1.0 build 7 is the reconciled App Store candidate. Its signed installer passed Apple's validator with no errors. [The release evidence](../app-store/verification-build-7.json) identifies the exact source and package checksum. App Store processing, review and public availability are separate states.
+Version 1.0 build 7 is submitted and **Waiting for Review**, free with automatic release after Apple approves it. Its signed installer passed Apple's validator with no errors, and Apple marked it VALID before selection. [The release evidence](../app-store/verification-build-7.json) identifies the exact source and package checksum; [submission readback](../app-store/submission-build-7.json) records the accepted review submission. The app is not yet publicly available.
 
 ## Checks completed
 

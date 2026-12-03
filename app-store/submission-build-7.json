@@ -1,0 +1,18 @@
+{
+  "app": "Able Warp",
+  "apple_id": "6842286394",
+  "platform": "MAC_OS",
+  "version": "1.0",
+  "build": "7",
+  "build_id": "b522ad31-5edb-4100-bbc4-628deed630b5",
+  "version_state": "WAITING_FOR_REVIEW",
+  "submission_id": "665a9372-3e6c-4933-85a6-0e5623b48731",
+  "submission_state": "WAITING_FOR_REVIEW",
+  "submitted_date": "2026-12-03T17:25:33.451Z",
+  "release_type": "AFTER_APPROVAL",
+  "price": "Free",
+  "privacy_declaration": "Data Not Collected (published)",
+  "private_review_contact": "Configured with approval",
+  "app_store_connect_url": "https://appstoreconnect.apple.com/apps/6842286394/distribution/reviewsubmissions/details/665a9372-3e6c-4933-85a6-0e5623b48731",
+  "package_sha256": "4a6a54256860381e08b5decaab6bbf01b5722348ecd960479b3c78ed5ed4616e"
+}

@@ -6,6 +6,11 @@ Version 1.0 uses build 7, defined once in `mac/Version.xcconfig` for Xcode,
 the direct app, and the nested engine. The source listing is `listing.json`; the screenshot
 renderer reads the actual SwiftUI views and includes no personal recordings.
 
+Submitted December 3, 2026 at 11:25 AM CST: **Waiting for Review**, free, with
+automatic release after approval. Build 7 is VALID and selected; builds 3–6 are
+superseded. [Submission readback](submission-build-7.json) records the exact
+submission, build and installer checksum. The app is not yet publicly available.
+
 ## Build
 
 Build the pinned direct-distribution engine with `tools/build_mac.py` first, as
