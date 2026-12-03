@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -73,6 +74,36 @@ class TimingSafety(unittest.TestCase):
 
 
 class OutputSafety(unittest.TestCase):
+    def test_live_saved_tempo_rounding_keeps_integrity_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            audio = root / "Groove.wav"
+            audio.write_bytes(b"original audio fixture")
+            entry = {"audio":"Groove.wav", "audio_relative":"Groove.wav", "bpm":104.99,
+                     "source_sha256":hashlib.sha256(audio.read_bytes()).hexdigest(),
+                     "anchors":[[0,0],[2.285932,4]], "flags":[], "beat_p90_ms":1,
+                     "attack_median_ms":1, "stretch_pct":0}
+            (root / "Warp manifest.json").write_text(json.dumps({"plans":[entry],"failures":[]}))
+            tree = ET.fromstring('''<Ableton><LiveSet><MainTrack><DeviceChain><Mixer><Tempo>
+              <Manual Value="104.989998"/></Tempo></Mixer></DeviceChain></MainTrack>
+              <AudioClip Time="4"><SampleRef><DefaultSampleRate Value="44100"/></SampleRef>
+              <WarpMarkers><WarpMarker SecTime="0" BeatTime="0"/>
+              <WarpMarker SecTime="2.285932" BeatTime="4"/></WarpMarkers></AudioClip>
+              </LiveSet></Ableton>''')
+            def save():
+                with gzip.open(root / "Groove.als", "wb") as stream:
+                    stream.write(ET.tostring(tree))
+            save()
+            self.assertEqual(inspect_output(root)["total"], 1)
+            tempo = tree.find("LiveSet/MainTrack/DeviceChain/Mixer/Tempo/Manual")
+            tempo.set("Value", "104.98"); save()
+            with self.assertRaises(ValueError):
+                inspect_output(root)
+            tempo.set("Value", "104.989998"); save()
+            audio.write_bytes(b"changed audio")
+            with self.assertRaises(ValueError):
+                inspect_output(root)
+
     def test_existing_output_is_never_selected(self):
         with tempfile.TemporaryDirectory() as d:
             parent = Path(d)

@@ -44,7 +44,7 @@ into package references.
 
 ## Verification
 
-- Eight Python tests pass, including the irregular-beat NaN regression and
+- Nine Python tests pass, including Live's saved-tempo precision, the irregular-beat NaN regression and
   rejection of a frozen engine from older source.
 - Native file tests cover same-name inputs, source bytes, non-overwrite export,
   embedded error-path remapping, verification staging, CSV refresh, and cancellation.

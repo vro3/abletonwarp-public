@@ -113,7 +113,9 @@ def inspect_output(output):
                    for m in clip.findall("WarpMarkers/WarpMarker")]
         tempo = float(read(project).find("LiveSet/MainTrack/DeviceChain/Mixer/Tempo/Manual").get("Value"))
         expected_hash = entry.get("source_sha256") or sha(source)
-        if sha(audio) != expected_hash or tempo != entry["bpm"] or float(clip.get("Time")) < 4:
+        # Live rewrites decimal BPM values through single-precision storage
+        # (104.99 becomes 104.989998) when the user saves the review Set.
+        if sha(audio) != expected_hash or not np.isclose(tempo, entry["bpm"], atol=1e-5, rtol=0) or float(clip.get("Time")) < 4:
             raise ValueError(f"Unexpected Set or copied audio data: {audio}")
         sr = int(clip.find("SampleRef/DefaultSampleRate").get("Value"))
         delay_s = mp3_live_delay_samples(audio) / float(sr)
