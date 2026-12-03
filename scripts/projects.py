@@ -9,32 +9,7 @@ from xml.etree import ElementTree as ET
 from batch_warp import TEMPLATE, set_value, write_staging_set
 
 
-def mp3_live_delay_samples(audio_path: Path) -> int:
-    """
-    Sample offset between ffmpeg (which strips LAME Info/Xing frames + encoder delay so 0.0s is the
-    first musical sample) and Ableton Live 12's internal MP3 decoder (which keeps them):
-      - .mp3 with Xing/Info/LAME frame: +2257 samples (+51.179 ms @ 44.1 kHz)
-      - headerless .mp3: +529 samples (MPEG synthesis filter delay)
-      - .m4a / .wav / .flac / .aif: 0 samples
-    """
-    if audio_path.suffix.lower() != ".mp3":
-        return 0
-    head = audio_path.open("rb").read(8192)
-    off = 0
-    if head[:3] == b"ID3" and len(head) >= 10:
-        sz = ((head[6] & 0x7F) << 21) | ((head[7] & 0x7F) << 14) | ((head[8] & 0x7F) << 7) | (head[9] & 0x7F)
-        off = 10 + sz
-        if off + 2048 > len(head):
-            with audio_path.open("rb") as fh:
-                fh.seek(off)
-                window = fh.read(4096)
-        else:
-            window = head[off:off + 4096]
-    else:
-        window = head[:4096]
-    if b"Xing" in window or b"Info" in window or b"LAME" in window:
-        return 2257
-    return 529
+from mp3 import mp3_live_delay_samples
 
 def read(path):
     with gzip.open(path, "rb") as handle:
@@ -68,13 +43,15 @@ def build(output, plans):
     cursor = 4.
     for number, plan in enumerate(plans):
         source = Path(plan["audio"])
-        project = output / source.stem
+        project = output / plan.get("folder_name", source.stem)
         (project / "Ableton Project Info").mkdir(parents=True)
         audio = project / source.name
         shutil.copyfile(source, audio)
         if sha(source) != sha(audio):
             raise ValueError(f"Copied audio differs from the source: {audio}")
         stage = write_staging_set(audio, plan["duration"], 0, plan["bpm"])
+        plan["audio_relative"] = str(audio.relative_to(output))
+        plan["source_sha256"] = sha(source)
         tree = read(stage)
         song = tree.getroot().find("LiveSet")
         clip = next(song.iter("AudioClip"))
