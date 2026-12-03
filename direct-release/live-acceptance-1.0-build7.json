@@ -1,0 +1,15 @@
+{
+  "inbox_receipt": true,
+  "newsletter_checkbox_unchecked": true,
+  "email_link_head": 200,
+  "email_link_range": 206,
+  "email_link_full_download": 200,
+  "bytes": 208246171,
+  "sha256": "5af75685e010ab74aa986a250d42e6db12be828c73c87bf814b3e1bb7a660d50",
+  "download_hash_matches_notarized_release": true,
+  "website_commit": "5e324ce96b7bd306a931042c06b33fc0ca6397c3",
+  "checked_on": "2026-12-03",
+  "hosted_workflows": "Site checks and Site and Worker tests passed on 5e324ce",
+  "request_and_email_accepted_utc": "2026-12-03 18:56:27",
+  "first_download_utc": "2026-12-03 18:57:20"
+}
