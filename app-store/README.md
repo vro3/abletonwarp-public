@@ -74,6 +74,7 @@ Validate the exported package with Apple's current upload tool before upload.
 App Store processing and review determine acceptance; a successful local archive
 or export does not mean the app is approved or available for download.
 
-The privacy answers are saved as Data Not Collected. Publishing those answers
-requires Apple's accuracy confirmation. App Review contact reuse requires
-explicit authorization; no private contact details are stored in this repo.
+The privacy declaration is published as Data Not Collected, after Vince's
+action-time confirmation of Apple's certification. The private App Review contact
+is configured with his authorization; no contact details are stored in this repo.
+`listing.json` also records the selected-file access explanation saved for review.
