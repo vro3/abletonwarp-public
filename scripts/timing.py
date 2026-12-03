@@ -1,4 +1,5 @@
 from pathlib import Path
+import math
 
 import numpy as np
 from batch_warp import audio_features, estimate_tempo, FRAME, RATE, STEP
@@ -44,7 +45,12 @@ def plan(data):
         times = times[keep]
         indices = np.r_[0, np.cumsum(np.maximum(1, np.rint(np.diff(times) / period).astype(int)))]
         close = np.ones(len(times), dtype=bool)
-        nominal = round(60 / np.median(np.diff(times)[np.diff(indices) == 1]), 2)
+        step_diffs = np.diff(times)[np.diff(indices) == 1]
+        if len(step_diffs) == 0:
+            step_diffs = np.diff(times) / np.maximum(1, np.diff(indices))
+        nominal = round(60 / float(np.median(step_diffs)), 2)
+    if not math.isfinite(nominal) or nominal <= 0:
+        raise ValueError('Could not determine a valid tempo from the detected beats.')
     down_idx = np.clip(np.searchsorted(times, down), 1, len(times) - 1)
     use_prev = abs(times[down_idx - 1] - down) < abs(times[down_idx] - down)
     down_idx -= use_prev

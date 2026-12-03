@@ -4,7 +4,7 @@ Version 1.0 is prepared for hands-on testing. The public download should remain 
 
 ## Checks completed
 
-- `python -m unittest discover -s tests -v`: six targeted checks passed. These cover MP3 header/encoder-delay cases, preserving an existing output, nonrecursive/deduplicated input selection, and rejecting analysis-only or different ASD markers. Source: `tests/test_engine.py`.
+- `python -m unittest discover -s tests -v` with the pinned runtime: eight targeted checks passed. These cover MP3 header/encoder-delay cases, preserving an existing output, nonrecursive/deduplicated input selection, rejecting analysis-only or different ASD markers, irregular beats that previously produced NaN tempo, and rejection of a stale frozen engine. Source: `tests/test_engine.py`, `tests/test_release_inputs.py`.
 - `tools/smoke_test.py` against the frozen engine, using an empty HOME and only `/usr/bin:/bin` in PATH: seven audio inputs prepared successfully at 104.99 BPM. Inputs covered WAV, 24-bit AIFF, FLAC, AAC M4A, Xing MP3, headerless MP3 and a duplicate title. Source audio stayed unchanged. A too-short input was reported separately without dropping successful tracks. Source: `tools/smoke_test.py` and the original generator `tools/make_demo.py`.
 - The same smoke check moved the prepared folder and moved the originals away, then verified the output using its portable manifest hashes. No ASD defaults were expected before Live saved them.
 - `tools/audit_bundle.py`: 110 native binaries checked; no absolute non-system dylib dependencies found; maximum declared deployment minimum was macOS 15.0. This is a dependency audit, not a test on older hardware or operating systems.

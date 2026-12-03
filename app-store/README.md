@@ -2,7 +2,8 @@
 
 Able Warp is a free macOS app, bundle ID `com.vrcg.ablewarp`, Apple ID `6842286394`.
 The App Store Connect record is [here](https://appstoreconnect.apple.com/apps/6842286394/distribution).
-Version 1.0 uses build 6. The source listing is `listing.json`; the screenshot
+Version 1.0 uses build 7, defined once in `mac/Version.xcconfig` for Xcode,
+the direct app, and the nested engine. The source listing is `listing.json`; the screenshot
 renderer reads the actual SwiftUI views and includes no personal recordings.
 
 ## Build
@@ -19,6 +20,9 @@ xcodebuild -exportArchive -archivePath .build/AbleWarp.xcarchive -exportOptionsP
 An authorized Apple Developer account must be configured in Xcode, or supply
 Xcode's authentication-key arguments. Never commit signing keys or profiles.
 XcodeGen regenerates the project from `mac/project.yml`.
+Increment the build number in `mac/Version.xcconfig` before a new upload.
+The frozen engine contains a source-hash manifest; direct-build reuse, Store
+staging, and the Xcode embed phase reject an engine from different source.
 
 `tools/embed_store_engine.py` separates native code and data in a conventional
 nested helper app. Cross-links preserve PyInstaller's import paths. It signs
@@ -40,9 +44,10 @@ into package references.
 
 ## Verification
 
-- Six existing Python tests pass.
+- Eight Python tests pass, including the irregular-beat NaN regression and
+  rejection of a frozen engine from older source.
 - Native file tests cover same-name inputs, source bytes, non-overwrite export,
-  path remapping, verification staging, CSV refresh, and cancellation.
+  embedded error-path remapping, verification staging, CSV refresh, and cancellation.
 - An Apple Development signed sandbox probe processed the original synthetic
   105 BPM recording, generated projects, and exported them inside its container.
   A read of the separately created outside-container fixture was denied.

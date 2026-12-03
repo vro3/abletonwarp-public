@@ -1,4 +1,7 @@
 name: AbleWarp
+configFiles:
+  Debug: Version.xcconfig
+  Release: Version.xcconfig
 options:
   deploymentTarget:
     macOS: '15.0'
@@ -13,8 +16,6 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     CODE_SIGN_ENTITLEMENTS: AbleWarp.entitlements
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-    MARKETING_VERSION: '1.0'
-    CURRENT_PROJECT_VERSION: '6'
     PRODUCT_NAME: Able Warp
     PRODUCT_BUNDLE_IDENTIFIER: com.vrcg.ablewarp
     GENERATE_INFOPLIST_FILE: NO

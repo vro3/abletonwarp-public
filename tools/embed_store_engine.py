@@ -8,8 +8,14 @@ import subprocess
 from sign_engine import sign_engine, ENTITLEMENTS
 from check_store_icon import check_icon
 from check_bundle_links import check_bundle_links
+from release_inputs import release_version, check_engine_sources
 
 ROOT = Path(__file__).resolve().parents[1]
+version, build = release_version()
+if os.environ.get("CURRENT_PROJECT_VERSION") != build or os.environ.get("MARKETING_VERSION") != version:
+    raise ValueError("Xcode release version differs from mac/Version.xcconfig")
+source = ROOT / ".build/StoreEngine"
+check_engine_sources(source)
 app = (Path(os.environ["TARGET_BUILD_DIR"]) / os.environ["CONTENTS_FOLDER_PATH"]).resolve()
 helpers = app / "Helpers"
 # Only generated Able Warp helper output is replaced on rebuild.
@@ -23,10 +29,13 @@ resources = contents / "Resources"
 frameworks = contents / "Frameworks"
 macos.mkdir(parents=True)
 resources.mkdir(); frameworks.mkdir()
-source = ROOT / ".build/StoreEngine"
 shutil.copy2(source / "ablewarp-engine", macos / "ablewarp-engine")
 internal = resources / "_internal"
 shutil.copytree(source / "_internal", internal, symlinks=True)
+# Torch's protobuf compiler is a development tool, not a runtime dependency.
+# Remove it before splitting code/data so no dangling links are created.
+for protoc in (internal / "torch/bin").glob("protoc*"):
+    if protoc.is_file() or protoc.is_symlink(): protoc.unlink()
 (macos / "_internal").symlink_to("../Resources/_internal", target_is_directory=True)
 # Preserve PyInstaller's directory relationships while separating code from
 # data according to Apple's bundle layout. Python imports follow these links.
@@ -63,10 +72,16 @@ def link_data(data, code):
         else:
             target.symlink_to(os.path.relpath(item, target.parent), target_is_directory=item.is_dir())
 link_data(internal, frameworks)
+for py_plist in frameworks.glob("Python.framework/**/Info.plist"):
+    if py_plist.is_file() and not py_plist.is_symlink():
+        metadata = plistlib.loads(py_plist.read_bytes())
+        metadata["CFBundleSupportedPlatforms"] = ["MacOSX"]
+        py_plist.write_bytes(plistlib.dumps(metadata))
 (contents / "Info.plist").write_bytes(plistlib.dumps({
     "CFBundleIdentifier":"com.vrcg.ablewarp.audioengine", "CFBundleName":"Able Warp Audio Engine",
-    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":"6",
-    "CFBundleShortVersionString":"1.0", "LSMinimumSystemVersion":"15.0", "LSUIElement":True,
+    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":build,
+    "CFBundleShortVersionString":version, "LSMinimumSystemVersion":"15.0", "LSUIElement":True,
+    "CFBundleSupportedPlatforms":["MacOSX"],
     "CFBundleIconFile":"AppIcon",
 }))
 shutil.copy2(ROOT / ".build/AppIcon.icns", resources / "AppIcon.icns")

@@ -81,11 +81,15 @@ struct SandboxJob {
     func clean() { try? FileManager.default.removeItem(at: root) }
 
     static func remap(_ event: [String: Any], from: URL, to: URL) -> [String: Any] {
+        // Python exceptions often quote a path in the middle of a message.
+        // Match complete path roots, preserving similarly named neighbours.
+        let pattern = "(?<![\\p{L}\\p{N}_/.-])" + NSRegularExpression.escapedPattern(for: from.path)
+            + "(?=/|$|[\\s'\"\\)\\]\\}:,;])"
+        let paths = try! NSRegularExpression(pattern: pattern)
+        let replacement = NSRegularExpression.escapedTemplate(for: to.path)
         func map(_ value: Any) -> Any {
             if let text = value as? String {
-                if text == from.path { return to.path }
-                if text.hasPrefix(from.path + "/") { return to.path + text.dropFirst(from.path.count) }
-                return text
+                return paths.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: replacement)
             }
             if let rows = value as? [Any] { return rows.map(map) }
             if let dictionary = value as? [String: Any] { return dictionary.mapValues(map) }

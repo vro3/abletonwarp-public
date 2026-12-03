@@ -55,6 +55,23 @@ class DecoderOffsets(unittest.TestCase):
             self.assertEqual(mp3_live_delay_samples(p), 0)
 
 
+class TimingSafety(unittest.TestCase):
+    def test_bimodal_beats_never_produce_nan_bpm(self):
+        import numpy as np
+        import timing
+        from unittest import mock
+        times = [0.5]
+        for index in range(40):
+            times.append(times[-1] + (0.24 if index % 2 == 0 else 1.00))
+        beats = np.array(times)
+        attacks = np.zeros(int(beats[-1] * 100) + 200)
+        with mock.patch.object(timing, "audio_features", return_value=(float(beats[-1]) + 2.0, attacks)), \
+             mock.patch.object(timing, "estimate_tempo", return_value=[{"bpm":96.0}]):
+            plan = timing.plan({"source":"synthetic.wav", "beats":beats.tolist(), "downbeats":beats[::4].tolist()})
+        self.assertGreater(plan["bpm"], 0)
+        self.assertTrue(json.dumps(plan, allow_nan=False))
+
+
 class OutputSafety(unittest.TestCase):
     def test_existing_output_is_never_selected(self):
         with tempfile.TemporaryDirectory() as d:

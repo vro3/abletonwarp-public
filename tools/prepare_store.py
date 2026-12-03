@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+from release_inputs import check_engine_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,6 +18,7 @@ def main():
     engine = a.app / "Contents/Resources/Engine"
     if not (engine / "ablewarp-engine").is_file():
         raise SystemExit("Complete bundled engine required")
+    check_engine_sources(engine)
     store = build / "StoreEngine"
     if store.exists(): shutil.rmtree(store)
     shutil.copytree(engine, store, symlinks=True)

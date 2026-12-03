@@ -659,7 +659,7 @@ struct PrimaryButton: ButtonStyle {
 @main struct AbleWarpApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     var body: some Scene {
-        WindowGroup("Able Warp") { ContentView() }
+        Window("Able Warp", id: "main") { ContentView() }
             .defaultSize(width: 1040, height: 790)
             .windowStyle(.hiddenTitleBar)
             .commands { CommandGroup(replacing: .newItem) {} }

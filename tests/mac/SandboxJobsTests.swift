@@ -29,6 +29,14 @@ import Foundation
         let mapped = SandboxJob.remap(["output":prepared.path,"tracks":[["audio_path":prepared.appendingPathComponent("audio.wav").path]],"other":prepared.path+"-not-a-child"], from:prepared,to:first)
         precondition(mapped["output"] as? String == first.path)
         precondition(mapped["other"] as? String == prepared.path+"-not-a-child")
+        let visible = root.appendingPathComponent("Exported $1 café")
+        let message = "[Errno 2] No such file: '\(prepared.path)/song.wav'; retry '\(prepared.path)'"
+        let errors = SandboxJob.remap(["error":message, "nested":[["error":message]], "similar":prepared.path+"-not-a-child", "unrelated":"/prefix"+prepared.path], from:prepared, to:visible)
+        let expected = "[Errno 2] No such file: '\(visible.path)/song.wav'; retry '\(visible.path)'"
+        precondition(errors["error"] as? String == expected)
+        precondition((errors["nested"] as? [[String:String]])?.first?["error"] == expected)
+        precondition(errors["similar"] as? String == prepared.path+"-not-a-child")
+        precondition(errors["unrelated"] as? String == "/prefix"+prepared.path)
         let verify = try SandboxJob.stage(verifying:first)
         defer { verify.clean() }
         check(try Data(contentsOf: verify.work.appendingPathComponent("audio.wav")) == Data([7,8,9]))

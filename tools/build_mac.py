@@ -8,9 +8,10 @@ import plistlib
 import shutil
 import subprocess
 import sys
+from release_inputs import release_version, engine_sources, check_engine_sources
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0"
+VERSION, BUILD = release_version()
 
 def run(command, **kwargs):
     print("Running", command[0], command[1] if len(command) > 1 else "", flush=True)
@@ -26,7 +27,8 @@ def collect_notices(site, destination, runtime_python):
         "F. Foscarin, J. Schlüter, G. Widmer, Beat This! Accurate Beat Tracking Without DBN Postprocessing, ISMIR 2024.\n\n"
         "FFmpeg 9.0.2 is an unmodified, LGPLv2.1-or-later audio-only build, used as a separate executable.\n"
         "No GPL or nonfree components are enabled. Complete matching source and build instructions are included in this download.\n"
-        "You may replace the ffmpeg/ffprobe executables in Contents/Resources/Engine/_internal/bin.\n"
+        "You may replace the ffmpeg/ffprobe executables in Contents/Resources/Engine/_internal/bin (direct download)\n"
+        "or Contents/Helpers/AudioEngine.app/Contents/Frameworks/bin (Mac App Store).\n"
         "https://ffmpeg.org/legal.html\n\n"
         "Python runtime and bundled Python distributions: upstream license texts follow.\n\n"
     )
@@ -77,11 +79,14 @@ def main():
     build = ROOT / ".build"
     build.mkdir(exist_ok=True)
     if not args.skip_engine:
+        manifest = build / "engine-source.json"
+        manifest.write_text(json.dumps(engine_sources(), indent=2) + "\n")
         env = dict(os.environ, PYTHONPATH=str(site), PYINSTALLER_CONFIG_DIR=str(build / "pyinstaller-cache"))
         command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--name", "ablewarp-engine",
                    "--distpath", str(build / "engine-dist"), "--workpath", str(build / "engine-work"), "--specpath", str(build),
                    "--paths", str(site), "--paths", str(ROOT / "scripts"),
                    "--add-data", f"{ROOT / 'scripts/template.als'}:.",
+                   "--add-data", f"{manifest}:.",
                    "--add-data", f"{args.checkpoint.resolve()}:.",
                    "--add-data", f"{ROOT / 'docs/START-HERE.html'}:.",
                    "--add-binary", f"{build / 'audio-tools/ffmpeg'}:bin",
@@ -97,13 +102,14 @@ def main():
     engine = build / "engine-dist/ablewarp-engine"
     if not (engine / "ablewarp-engine").is_file():
         raise SystemExit("Build the audio engine first.")
+    check_engine_sources(engine)
     # Keep replaceable native audio executables and the offline guide current
     # even when reusing an unchanged frozen Python engine.
     for name in ("ffmpeg", "ffprobe"):
         shutil.copy2(build / "audio-tools" / name, engine / "_internal/bin" / name)
     shutil.copy2(ROOT / "docs/START-HERE.html", engine / "_internal/START-HERE.html")
     run(["xcrun", "swiftc", "-parse-as-library", "-swift-version", "5", "-O", "-target", "arm64-apple-macos15.0", "-module-cache-path", str(build / "swift-cache"), ROOT / "mac/AbleWarp.swift", ROOT / "mac/BrandMark.swift", ROOT / "mac/SandboxJobs.swift", "-o", build / "AbleWarp", "-framework", "SwiftUI", "-framework", "AppKit"])
-    run(["xcrun", "swiftc", "-parse-as-library", ROOT / "mac/Icon.swift", ROOT / "mac/BrandMark.swift", "-o", build / "make-icon", "-module-cache-path", build / "swift-cache", "-framework", "AppKit"])
+    run(["xcrun", "swiftc", "-parse-as-library", ROOT / "mac/Icon.swift", ROOT / "mac/BrandMark.swift", "-o", build / "make-icon", "-module-cache-path", build / "swift-cache", "-framework", "AppKit", "-framework", "SwiftUI"])
     run([build / "make-icon", build / "AppIcon.iconset"])
     run(["iconutil", "-c", "icns", build / "AppIcon.iconset", "-o", build / "AppIcon.icns"])
     app = args.output.resolve()
@@ -127,7 +133,7 @@ def main():
     plist = {
         "CFBundleName": "Able Warp", "CFBundleDisplayName": "Able Warp", "CFBundleIdentifier": "com.vrcg.ablewarp",
         "CFBundleExecutable": "AbleWarp", "CFBundlePackageType": "APPL", "CFBundleIconFile": "AppIcon",
-        "CFBundleShortVersionString": VERSION, "CFBundleVersion": "3", "LSMinimumSystemVersion": "15.0",
+        "CFBundleShortVersionString": VERSION, "CFBundleVersion": BUILD, "LSMinimumSystemVersion": "15.0",
         "NSHighResolutionCapable": True, "NSHumanReadableCopyright": "Copyright Vince Romanelli. MIT license.",
         "CFBundleDocumentTypes": [{"CFBundleTypeName": "Audio", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate", "LSItemContentTypes": ["public.audio", "public.folder"]}],
     }
