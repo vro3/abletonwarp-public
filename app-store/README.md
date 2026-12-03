@@ -2,7 +2,7 @@
 
 Able Warp is a free macOS app, bundle ID `com.vrcg.ablewarp`, Apple ID `6842286394`.
 The App Store Connect record is [here](https://appstoreconnect.apple.com/apps/6842286394/distribution).
-Version 1.0 uses build 5. The source listing is `listing.json`; the screenshot
+Version 1.0 uses build 6. The source listing is `listing.json`; the screenshot
 renderer reads the actual SwiftUI views and includes no personal recordings.
 
 ## Build
@@ -33,7 +33,10 @@ the engine inside the container, and atomically exports a new uniquely named
 folder. Python and FFmpeg never need the native parent's dynamic file grants.
 Matching FFmpeg source and third-party notices are included inside the app.
 The full native ICNS is copied after asset compilation; a build-time guard
-requires its 512pt @2x image before the archive can succeed.
+requires its 512pt @2x image before the archive can succeed. A second guard
+rejects absolute, broken, or outside-bundle symlinks. Build paths are canonicalized
+before cross-links are created so `/tmp` and `/private/tmp` aliases cannot leak
+into package references.
 
 ## Verification
 

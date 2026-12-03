@@ -7,9 +7,10 @@ import struct
 import subprocess
 from sign_engine import sign_engine, ENTITLEMENTS
 from check_store_icon import check_icon
+from check_bundle_links import check_bundle_links
 
 ROOT = Path(__file__).resolve().parents[1]
-app = Path(os.environ["TARGET_BUILD_DIR"]) / os.environ["CONTENTS_FOLDER_PATH"]
+app = (Path(os.environ["TARGET_BUILD_DIR"]) / os.environ["CONTENTS_FOLDER_PATH"]).resolve()
 helpers = app / "Helpers"
 # Only generated Able Warp helper output is replaced on rebuild.
 legacy = helpers / "Engine"
@@ -64,11 +65,12 @@ def link_data(data, code):
 link_data(internal, frameworks)
 (contents / "Info.plist").write_bytes(plistlib.dumps({
     "CFBundleIdentifier":"com.vrcg.ablewarp.audioengine", "CFBundleName":"Able Warp Audio Engine",
-    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":"5",
+    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":"6",
     "CFBundleShortVersionString":"1.0", "LSMinimumSystemVersion":"15.0", "LSUIElement":True,
     "CFBundleIconFile":"AppIcon",
 }))
 shutil.copy2(ROOT / ".build/AppIcon.icns", resources / "AppIcon.icns")
+check_bundle_links(engine_app)
 identity = os.environ.get("EXPANDED_CODE_SIGN_IDENTITY") or "-"
 sign_engine(contents, identity)
 subprocess.run(["codesign", "--force", "--sign", identity, "--options", "runtime", "--entitlements", str(ENTITLEMENTS), str(engine_app)], check=True)
