@@ -1,4 +1,4 @@
-"""Create the reviewable beta download, practice pack and checksums. No upload."""
+"""Create the app download, optional practice pack and checksums. No upload."""
 import argparse
 import gzip
 import hashlib
@@ -9,12 +9,12 @@ import tempfile
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0-beta.1"
+VERSION = "1.0"
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--app", type=Path, default=ROOT / "dist/Able Warp.app")
-    parser.add_argument("--replace", action="store_true", help="Replace the generated archives for this unpublished beta")
+    parser.add_argument("--replace", action="store_true", help="Replace the generated archives for this unpublished release")
     args = parser.parse_args()
     app = args.app.resolve()
     if not app.exists():
@@ -24,7 +24,7 @@ def main():
     name = f"Able-Warp-{VERSION}-macOS-AppleSilicon"
     archive = release / f"{name}.zip"
     if archive.exists() and not args.replace:
-        raise SystemExit("This beta archive exists. Use --replace only for an unpublished generated package.")
+        raise SystemExit("This release archive exists. Use --replace only for an unpublished generated package.")
     # Stage away from an opened app's Finder registration metadata.
     workspace = Path(tempfile.mkdtemp(prefix="ablewarp-release-"))
     stage = workspace / name
@@ -37,14 +37,14 @@ def main():
     source = ROOT / ".build/audio-tools/ffmpeg-9.0.2.tar.xz"
     shutil.copy2(source, stage / source.name)
     shutil.copy2(ROOT / ".build/audio-tools/FFmpeg-BUILD.txt", stage / "FFmpeg-BUILD.txt")
-    (stage / "BETA READ ME FIRST.txt").write_text(
-        "Able Warp 0.1.0 beta — ready for hands-on testing\n\n"
+    (stage / "READ ME FIRST.txt").write_text(
+        "Able Warp 1.0 — ready for hands-on testing\n\n"
         "Apple Silicon Mac, macOS 15+. Projects use a Live 12.4.16 template and Complex warping.\n"
         "The app bundles its model, Python runtime and audio tools. No installs or accounts required.\n\n"
         "This build is ad-hoc signed and NOT Apple-notarized. macOS may block a downloaded copy.\n"
         "After verifying the source and checksum, macOS Privacy & Security > Open Anyway is the\n"
         "supported per-app exception. Never disable Gatekeeper.\n\n"
-        "Start with the practice groove, listen against Live's metronome, then test a song you know.\n"
+        "Drop in your audio and click Prepare tracks. Listen against Live's metronome.\n"
         "In-app instructions explain the additional Save Default Clip step for reusable .asd files.\n"
         "Real-song audition, fresh Live import and fresh physical Mac testing remain to be done.\n\n"
         "Full licenses are inside the app's Contents/Resources/Notices folder.\n"

@@ -1,13 +1,13 @@
 # Your first successful track
 
-Allow a few minutes. Start with the included synthesized practice groove, then try your own song.
+Start with a rhythmic track you know well.
 
-1. Open Able Warp. Click **Try a practice groove** and choose where its output should go. The groove is 105 BPM and contains a short pickup.
+1. Open Able Warp. Drop in your audio or choose a folder. Check where the prepared projects will be saved.
 2. Click **Prepare tracks**. The beat detector runs locally; the model and audio tools are already included.
 3. When the track is ready, use its arrow button to open the generated Live Set. Save your current work in Live first.
 4. Turn on Live's metronome. Listen from the beginning. The empty first bar is intentional; it gives you a click before the audio. The pickup does not need to be moved onto a downbeat.
 5. Jump to the middle and near the end. Check that the click still agrees with the recording. If any warning is shown, check that passage and adjust its markers in Live if needed.
-6. Change the Set tempo gently, for example from about 105 to 110 BPM. Live stretches the recording during playback. Your original file is unchanged.
+6. Change the Set tempo gently, for example by five BPM. Live stretches the recording during playback. Your original file is unchanged.
 
 ## Put your own audio through it
 

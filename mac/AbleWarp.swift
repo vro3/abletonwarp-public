@@ -2,10 +2,14 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-private let mint = Color(red: 0.64, green: 0.96, blue: 0.77)
-private let canvas = Color(red: 0.055, green: 0.063, blue: 0.075)
-private let panel = Color(red: 0.095, green: 0.105, blue: 0.12)
-private let muted = Color(red: 0.59, green: 0.63, blue: 0.67)
+// Breakbeat's current Midnight palette and principal highlight.
+private let accent = Color(.sRGB, red: 43 / 255, green: 60 / 255, blue: 240 / 255)
+private let accentText = Color(.sRGB, red: 151 / 255, green: 160 / 255, blue: 247 / 255)
+private let canvas = Color.black
+private let panel = Color(.sRGB, red: 15 / 255, green: 15 / 255, blue: 15 / 255)
+private let raised = Color(.sRGB, red: 10 / 255, green: 10 / 255, blue: 10 / 255)
+private let line = Color(.sRGB, red: 28 / 255, green: 28 / 255, blue: 28 / 255)
+private let muted = Color(.sRGB, red: 153 / 255, green: 153 / 255, blue: 153 / 255)
 
 struct TrackItem: Identifiable {
     let id = UUID()
@@ -87,25 +91,6 @@ struct TrackItem: Identifiable {
         dialog.prompt = "Save here"
         dialog.directoryURL = destination
         if dialog.runModal() == .OK { destination = dialog.url }
-    }
-
-    func tryDemo() {
-        let demo = resource.appendingPathComponent("Demo/Practice Groove.wav")
-        guard FileManager.default.fileExists(atPath: demo.path) else {
-            error = "The practice recording is missing. Reinstall the complete download."
-            return
-        }
-        let dialog = NSOpenPanel()
-        dialog.title = "Choose where to save your practice project"
-        dialog.canChooseFiles = false
-        dialog.canChooseDirectories = true
-        dialog.canCreateDirectories = true
-        dialog.prompt = "Use this folder"
-        if dialog.runModal() == .OK, let folder = dialog.url {
-            clear()
-            destination = folder
-            add([demo])
-        }
     }
 
     func clear() {
@@ -265,7 +250,7 @@ struct WaveMark: View {
     var body: some View {
         HStack(spacing: large ? 5 : 3) {
             ForEach(Array([0.30, 0.60, 1.0, 0.45, 0.80, 0.35].enumerated()), id: \.offset) { _, height in
-                Capsule().fill(mint).frame(width: large ? 5 : 3, height: (large ? 40 : 26) * height)
+                Capsule().fill(accent).frame(width: large ? 5 : 3, height: (large ? 40 : 26) * height)
             }
         }
         .accessibilityLabel("Able Warp")
@@ -280,13 +265,11 @@ struct ContentView: View {
     var body: some View {
         HStack(spacing: 0) {
             sidebar.frame(width: 220)
-            Rectangle().fill(Color.white.opacity(0.07)).frame(width: 1)
+            Rectangle().fill(line).frame(width: 1)
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(model.page == "prepare" ? "WORKSPACE" : "FIELD GUIDE")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced)).tracking(2).foregroundStyle(muted)
                     Spacer()
-                    Text("FREE MAC BETA  ·  0.1.0").font(.system(size: 10, weight: .medium, design: .monospaced)).foregroundStyle(muted)
+                    Text("Version 1.0").font(.system(size: 10, weight: .medium, design: .monospaced)).foregroundStyle(muted)
                 }.padding(.bottom, 26)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
@@ -310,7 +293,7 @@ struct ContentView: View {
         }
         .frame(minWidth: 900, minHeight: 700)
         .preferredColorScheme(.dark)
-        .tint(mint)
+        .tint(accent)
         .onOpenURL { model.add([$0]) }
         .confirmationDialog("Open a different Ableton Set?", isPresented: $showSwitchSet, titleVisibility: .visible) {
             Button("Open Live Set") { if let pendingSet { model.openSet(pendingSet) } }
@@ -324,20 +307,19 @@ struct ContentView: View {
             HStack(spacing: 12) {
                 WaveMark()
                 Text("able warp").font(.system(size: 23, weight: .semibold)).tracking(-0.9)
-            }.padding(.top, 36).padding(.bottom, 46)
-            Text("MAKE ROOM TO PLAY").font(.system(size: 9, weight: .semibold, design: .monospaced)).tracking(1.1).foregroundStyle(muted).padding(.bottom, 16)
+            }.padding(.top, 36).padding(.bottom, 32)
             nav("prepare", "Your tracks", "waveform")
             nav("guide", "How it works", "play.rectangle")
             nav("reuse", "Reuse in any Set", "arrow.triangle.2.circlepath")
             nav("credits", "About & credits", "heart")
             Spacer()
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 7) { Circle().fill(mint).frame(width: 5, height: 5); Text("LOCAL BY DESIGN").tracking(1.2) }
-                    .font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(mint)
+                HStack(spacing: 7) { Circle().fill(accent).frame(width: 5, height: 5); Text("LOCAL BY DESIGN").tracking(1.2) }
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(accentText)
                 Text("Your audio stays on your Mac.").font(.system(size: 11)).foregroundStyle(muted)
                 Text("Made by Vince Romanelli").font(.system(size: 10)).foregroundStyle(muted.opacity(0.7)).padding(.top, 12)
             }.padding(.bottom, 28)
-        }.padding(.horizontal, 23).frame(maxHeight: .infinity).background(Color(red: 0.075, green: 0.083, blue: 0.095))
+        }.padding(.horizontal, 23).frame(maxHeight: .infinity).background(raised)
     }
     private func nav(_ page: String, _ title: String, _ icon: String) -> some View {
         Button { model.page = page } label: {
@@ -345,8 +327,8 @@ struct ContentView: View {
                 Image(systemName: icon).frame(width: 18)
                 Text(title).font(.system(size: 12, weight: model.page == page ? .semibold : .regular))
                 Spacer()
-            }.foregroundStyle(model.page == page ? mint : muted).padding(.horizontal, 12).padding(.vertical, 13)
-                .background(model.page == page ? mint.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            }.foregroundStyle(model.page == page ? accentText : muted).padding(.horizontal, 12).padding(.vertical, 13)
+                .background(model.page == page ? accent.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
         }.buttonStyle(.plain).padding(.horizontal, -12).padding(.bottom, 4)
     }
     private func title(_ heading: String, _ subtitle: String) -> some View {
@@ -357,8 +339,8 @@ struct ContentView: View {
     }
     private var workspace: some View {
         Group {
-            title(model.finished ? "Ready for your next Set." : "Your audio. On the grid.",
-                  model.finished ? "Open a prepared project at its detected tempo. Check it against the click, then make it yours." : "Turn songs and recordings into warped Ableton Live projects.\nDrop in your audio. Find the beat. Get back to playing.")
+            title(model.finished ? "Prepared tracks" : "Warp",
+                  model.finished ? "Open a project in Ableton Live to review its timing." : "Turn audio into warped Ableton Live projects.\nDrop in your audio, then click Prepare tracks.")
             if model.tracks.isEmpty { dropZone }
             else {
                 VStack(alignment: .leading, spacing: 0) {
@@ -366,7 +348,7 @@ struct ContentView: View {
                         Text("\(model.tracks.count) \(model.tracks.count == 1 ? "TRACK" : "TRACKS")").font(.system(size: 10, weight: .semibold, design: .monospaced)).tracking(1.4).foregroundStyle(muted)
                         Spacer()
                         if !model.busy {
-                            if !model.finished { Button("Add audio…") { model.chooseAudio() }.buttonStyle(.plain).foregroundStyle(mint) }
+                            if !model.finished { Button("Add audio…") { model.chooseAudio() }.buttonStyle(.plain).foregroundStyle(accentText) }
                             Button(model.finished ? "Start another batch" : "Clear") { model.clear() }.buttonStyle(.plain).foregroundStyle(muted).padding(.leading, 12)
                         }
                     }.padding(.bottom, 12)
@@ -377,15 +359,15 @@ struct ContentView: View {
             }
             if model.finished {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(mint).padding(.top, 2)
+                    Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(accentText).padding(.top, 2)
                     VStack(alignment: .leading, spacing: 7) {
                         Text(model.verified == model.tracks.filter { $0.setURL != nil }.count ? "Reusable defaults verified" : "Want to drag these into other Sets?")
                             .font(.system(size: 13, weight: .semibold))
                         Text(model.verified > 0 ? "\(model.verified) files have saved warp markers. Keep each audio file and its .asd together." : "The projects are ready. One save step in Ableton makes their warp settings reusable anywhere.")
                             .font(.system(size: 12)).foregroundStyle(muted).lineSpacing(4)
-                        Button("Save for future Sets →") { model.page = "reuse" }.buttonStyle(.plain).foregroundStyle(mint).font(.system(size: 12, weight: .medium))
+                        Button("Save for future Sets →") { model.page = "reuse" }.buttonStyle(.plain).foregroundStyle(accentText).font(.system(size: 12, weight: .medium))
                     }
-                }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(mint.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
+                }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(accent.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
             } else {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "info.circle").foregroundStyle(muted)
@@ -397,15 +379,15 @@ struct ContentView: View {
     }
     private var dropZone: some View {
         VStack(spacing: 17) {
-            Image(systemName: "arrow.down.doc").font(.system(size: 27, weight: .light)).foregroundStyle(mint)
+            Image(systemName: "arrow.down.doc").font(.system(size: 27, weight: .light)).foregroundStyle(accentText)
             VStack(spacing: 6) {
-                Text("Drop a song or a folder here").font(.system(size: 17, weight: .medium))
+                Text("Drop audio or a folder here").font(.system(size: 17, weight: .medium))
                 Text("WAV, AIFF, FLAC, MP3, M4A").font(.system(size: 10, design: .monospaced)).tracking(1.0).foregroundStyle(muted)
             }
             Button("Choose audio…") { model.chooseAudio() }.buttonStyle(PrimaryButton())
         }.frame(maxWidth: .infinity).padding(.vertical, 37)
-            .background(targeted ? mint.opacity(0.09) : panel.opacity(0.6), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(mint.opacity(targeted ? 0.8 : 0.24), style: StrokeStyle(lineWidth: 1, dash: [6, 6])))
+            .background(targeted ? accent.opacity(0.09) : panel, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(accent.opacity(targeted ? 0.8 : 0.24), style: StrokeStyle(lineWidth: 1, dash: [6, 6])))
             .onDrop(of: [.fileURL], isTargeted: $targeted) { providers in
                 guard !model.busy else { return false }
                 for provider in providers {
@@ -415,18 +397,14 @@ struct ContentView: View {
                 }
                 return true
             }
-            .overlay(alignment: .bottom) {
-                Button { model.tryDemo() } label: {
-                    Label("Try a practice groove", systemImage: "play.circle").font(.system(size: 11)).foregroundStyle(muted)
-                }.buttonStyle(.plain).offset(y: 31)
-            }.padding(.bottom, 30)
+
     }
     private func trackRow(_ track: TrackItem) -> some View {
         HStack(alignment: .top, spacing: 13) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8).fill(mint.opacity(0.08)).frame(width: 38, height: 42)
+                RoundedRectangle(cornerRadius: 8).fill(accent.opacity(0.08)).frame(width: 38, height: 42)
                 if track.status == "Analyzing" { ProgressView().controlSize(.small) }
-                else { Image(systemName: track.status == "Needs attention" ? "exclamationmark" : "waveform").foregroundStyle(track.status == "Needs attention" ? .orange : mint) }
+                else { Image(systemName: track.status == "Needs attention" ? "exclamationmark" : "waveform").foregroundStyle(track.status == "Needs attention" ? .orange : accentText) }
             }
             VStack(alignment: .leading, spacing: 5) {
                 Text(track.url.deletingPathExtension().lastPathComponent).font(.system(size: 13, weight: .medium)).lineLimit(2).textSelection(.enabled)
@@ -445,7 +423,7 @@ struct ContentView: View {
             }
             if let url = track.setURL {
                 Button { pendingSet = url; showSwitchSet = true } label: { Image(systemName: "arrow.up.right").padding(9) }
-                    .buttonStyle(.plain).foregroundStyle(mint).help("Open this project in Ableton Live")
+                    .buttonStyle(.plain).foregroundStyle(accentText).help("Open this project in Ableton Live")
             }
         }.padding(15).background(panel)
     }
@@ -462,7 +440,7 @@ struct ContentView: View {
     }
     private var footer: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1)
+            Rectangle().fill(line).frame(height: 1)
             if !model.finished {
                 HStack {
                     Image(systemName: "folder").foregroundStyle(muted)
@@ -472,13 +450,13 @@ struct ContentView: View {
                             .font(.system(size: 11)).lineLimit(1).truncationMode(.middle).help(model.destination?.path ?? "")
                     }
                     Spacer()
-                    Button("Change…") { model.chooseDestination() }.disabled(model.busy).buttonStyle(.plain).foregroundStyle(mint).font(.system(size: 11))
+                    Button("Change…") { model.chooseDestination() }.disabled(model.busy).buttonStyle(.plain).foregroundStyle(accentText).font(.system(size: 11))
                 }
             }
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(model.status).font(.system(size: 11)).foregroundStyle(muted)
-                    if model.busy { ProgressView(value: model.progress).frame(width: 220).tint(mint) }
+                    if model.busy { ProgressView(value: model.progress).frame(width: 220).tint(accent) }
                 }
                 Spacer()
                 if model.busy { Button("Stop") { model.cancel() }.buttonStyle(.plain).foregroundStyle(muted).padding(.trailing, 8) }
@@ -493,19 +471,18 @@ struct ContentView: View {
     }
     private var guide: some View {
         VStack(alignment: .leading, spacing: 24) {
-            title("Less setup. More playing.", "Able Warp prepares your recording for Ableton Live. Your source audio stays intact; Live does the stretching during playback.")
+            title("How it works", "Able Warp prepares your recording for Ableton Live. Your source audio stays intact; Live does the stretching during playback.")
             step("01", "Drop in your audio", "Choose a song, several recordings, or a folder. A new output folder is created beside the source by default. You can choose another destination.")
             step("02", "Prepare your projects", "Beat This! estimates beats and downbeats. Able Warp builds a timing map and one Live Set per track, with the detected tempo already set.")
             step("03", "Open it. Listen. Play.", "Save your current Ableton work, then open the song’s Set. Turn on the metronome and listen at the beginning, middle, and end. The empty opening bar gives you a click before the track.")
             step("04", "Make it yours", "Change the Set tempo to practice or perform. Review any warnings and adjust markers in Live when the musical phrasing calls for it.")
             note("WHAT YOU NEED", "An Apple Silicon Mac running macOS 15 or later, and compatible Ableton Live. Projects use a Live 12.4 template and Complex warping. Use a Live version and edition that can open those projects. No plug-ins, AbleSet, AI subscription, or Python install is needed.")
-            note("WHAT THIS BETA DOES", "This is a full-track, 4/4 preparation tool. It does not compose music, separate stems, make MIDI, or guarantee perfect timing for every recording. Short loops, unusual meters, ambient audio, and rubato performances may need manual preparation.")
-            Button("Try a practice groove") { model.tryDemo() }.buttonStyle(PrimaryButton())
+            note("SUPPORTED AUDIO", "This is a full-track, 4/4 preparation tool. It does not compose music, separate stems, make MIDI, or guarantee perfect timing for every recording. Short loops, unusual meters, ambient audio, and rubato performances may need manual preparation.")
         }
     }
     private var reuse: some View {
         VStack(alignment: .leading, spacing: 24) {
-            title("One save. Any Set.", "Your generated projects already contain their warp maps. Save the clip defaults in Ableton to restore those maps when importing the audio elsewhere.")
+            title("Reuse warp settings", "Your generated projects already contain their warp maps. Save the clip defaults in Ableton to restore those maps when importing the audio elsewhere.")
             step("01", "Open the batch Set", "Save your current Ableton work. Open “Warped Tracks - Batch ASD.als” from the prepared folder. This Set is for saving defaults; audition each song in its own project.")
             if model.output != nil {
                 Button("Open batch Set…") {
@@ -517,34 +494,34 @@ struct ContentView: View {
             step("03", "Check the saved settings", "Return here and check the prepared folder. Able Warp compares the saved .asd markers with the intended map. A waveform-analysis file alone is not enough.")
             HStack {
                 Button("Check saved warp settings") { model.checkOutput() }.buttonStyle(PrimaryButton()).disabled(model.busy)
-                Button("Choose a prepared folder…") { model.checkOutput(choose: true) }.buttonStyle(.plain).foregroundStyle(mint).disabled(model.busy)
+                Button("Choose a prepared folder…") { model.checkOutput(choose: true) }.buttonStyle(.plain).foregroundStyle(accentText).disabled(model.busy)
             }
             if model.finished {
                 Text("\(model.verified) of \(model.tracks.filter { $0.setURL != nil }.count) reusable defaults verified.")
-                    .font(.system(size: 13, weight: .medium)).foregroundStyle(mint)
-                Button("View track results →") { model.page = "prepare" }.buttonStyle(.plain).foregroundStyle(mint)
+                    .font(.system(size: 13, weight: .medium)).foregroundStyle(accentText)
+                Button("View track results →") { model.page = "prepare" }.buttonStyle(.plain).foregroundStyle(accentText)
             }
             step("04", "Keep the pair together", "Import the copied audio from the prepared folder. Move each audio file with its matching .asd file. A warped clip normally follows the destination Set’s tempo; it does not automatically change that Set’s BPM. Existing clips in older Sets are not updated.")
             Link("Read Ableton’s guide to analysis files ↗", destination: URL(string: "https://www.ableton.com/en/live-manual/12/managing-files-and-sets/#analysis-files-asd")!)
-                .font(.system(size: 12)).foregroundStyle(mint)
+                .font(.system(size: 12)).foregroundStyle(accentText)
         }
     }
     private var credits: some View {
         VStack(alignment: .leading, spacing: 24) {
-            title("A little less friction.", "Built by Vince Romanelli to make audio preparation easier for musicians. Free, open source, and made to share.")
+            title("About Able Warp", "Built by Vince Romanelli to make audio preparation easier for musicians. Free, open source, and made to share.")
             note("AI ASSISTED PREPARATION", "Beat This! is a machine-learning model that estimates timing. Able Warp writes a Live project around your audio; it does not generate a song. Your musical decisions and final listening check matter.")
             note("PRIVATE BY DEFAULT", "The audio engine and model are included. Audio analysis runs locally. There is no account, telemetry, upload, or subscription. External documentation links open only when you click them.")
             note("BUILT WITH", "Beat This! by Francesco Foscarin, Jan Schlüter and Gerhard Widmer at JKU; PyTorch; NumPy; FFmpeg; Python; PyInstaller; and Apple SwiftUI. Full third-party notices and the matching FFmpeg source are included in the download.")
-            Link("Source code & feedback ↗", destination: URL(string: "https://github.com/vro3/abletonwarp-public")!).foregroundStyle(mint)
-            Button("Open third-party notices") { NSWorkspace.shared.open(model.resource.appendingPathComponent("Notices/THIRD-PARTY-NOTICES.txt")) }.buttonStyle(.plain).foregroundStyle(mint)
+            Link("Source code & feedback ↗", destination: URL(string: "https://github.com/vro3/abletonwarp-public")!).foregroundStyle(accentText)
+            Button("Open third-party notices") { NSWorkspace.shared.open(model.resource.appendingPathComponent("Notices/THIRD-PARTY-NOTICES.txt")) }.buttonStyle(.plain).foregroundStyle(accentText)
             Button("Open diagnostic log") { model.openLog() }.buttonStyle(.plain).foregroundStyle(muted)
-            Text("Independent software. Not affiliated with or endorsed by Ableton.\nBeta software: audition prepared audio before performance.")
+            Text("Independent software. Not affiliated with or endorsed by Ableton.\nAudition prepared audio before performance.")
                 .font(.system(size: 11)).foregroundStyle(muted).lineSpacing(5)
         }
     }
     private func step(_ number: String, _ heading: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 18) {
-            Text(number).font(.system(size: 12, weight: .medium, design: .monospaced)).foregroundStyle(mint).padding(.top, 3)
+            Text(number).font(.system(size: 12, weight: .medium, design: .monospaced)).foregroundStyle(accentText).padding(.top, 3)
             VStack(alignment: .leading, spacing: 7) {
                 Text(heading).font(.system(size: 17, weight: .semibold))
                 Text(text).font(.system(size: 12)).foregroundStyle(muted).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
@@ -553,7 +530,7 @@ struct ContentView: View {
     }
     private func note(_ eyebrow: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(eyebrow).font(.system(size: 9, weight: .semibold, design: .monospaced)).tracking(1.3).foregroundStyle(mint)
+            Text(eyebrow).font(.system(size: 9, weight: .semibold, design: .monospaced)).tracking(1.3).foregroundStyle(accentText)
             Text(text).font(.system(size: 12)).foregroundStyle(muted).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(panel, in: RoundedRectangle(cornerRadius: 12))
     }
@@ -563,8 +540,8 @@ struct PrimaryButton: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(canvas).padding(.horizontal, 18).padding(.vertical, 11)
-            .background(mint.opacity(enabled ? (configuration.isPressed ? 0.75 : 1) : 0.28), in: RoundedRectangle(cornerRadius: 8))
+            .foregroundStyle(Color.white).padding(.horizontal, 18).padding(.vertical, 11)
+            .background(accent.opacity(enabled ? (configuration.isPressed ? 0.75 : 1) : 0.28), in: RoundedRectangle(cornerRadius: 8))
             .opacity(enabled ? 1 : 0.6)
     }
 }

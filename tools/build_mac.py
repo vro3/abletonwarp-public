@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0"
+VERSION = "1.0"
 
 def run(command, **kwargs):
     print("Running", command[0], command[1] if len(command) > 1 else "", flush=True)
@@ -71,6 +71,7 @@ def main():
     parser.add_argument("--runtime-python", type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--skip-engine", action="store_true")
+    parser.add_argument("--output", type=Path, default=ROOT / "dist/Able Warp.app")
     args = parser.parse_args()
     site = Path(subprocess.check_output([str(args.runtime_python), "-c", "import torch;from pathlib import Path;print(Path(torch.__file__).parents[1])"], text=True).strip())
     build = ROOT / ".build"
@@ -105,8 +106,13 @@ def main():
     run(["xcrun", "swiftc", ROOT / "mac/Icon.swift", "-o", build / "make-icon", "-module-cache-path", build / "swift-cache", "-framework", "AppKit"])
     run([build / "make-icon", build / "AppIcon.iconset"])
     run(["iconutil", "-c", "icns", build / "AppIcon.iconset", "-o", build / "AppIcon.icns"])
-    app = ROOT / "dist/Able Warp.app"
+    app = args.output.resolve()
+    if app.name != "Able Warp.app":
+        raise SystemExit("Choose an output ending in Able Warp.app.")
     if app.exists():
+        info = app / "Contents/Info.plist"
+        if not info.is_file() or plistlib.loads(info.read_bytes()).get("CFBundleIdentifier") != "com.vrcg.ablewarp":
+            raise SystemExit("The output is not an Able Warp build; it was preserved.")
         # Only this reproducible generated bundle is replaced.
         shutil.rmtree(app)
     macos = app / "Contents/MacOS"
@@ -116,13 +122,12 @@ def main():
     shutil.copy2(build / "AbleWarp", macos / "AbleWarp")
     shutil.copytree(engine, resource / "Engine", symlinks=True)
     shutil.copy2(build / "AppIcon.icns", resource / "AppIcon.icns")
-    shutil.copytree(ROOT / "demo", resource / "Demo")
     shutil.copy2(ROOT / "docs/START-HERE.html", resource / "START-HERE.html")
     collect_notices(site, resource / "Notices", args.runtime_python)
     plist = {
         "CFBundleName": "Able Warp", "CFBundleDisplayName": "Able Warp", "CFBundleIdentifier": "com.vrcg.ablewarp",
         "CFBundleExecutable": "AbleWarp", "CFBundlePackageType": "APPL", "CFBundleIconFile": "AppIcon",
-        "CFBundleShortVersionString": VERSION, "CFBundleVersion": "1", "LSMinimumSystemVersion": "15.0",
+        "CFBundleShortVersionString": VERSION, "CFBundleVersion": "2", "LSMinimumSystemVersion": "15.0",
         "NSHighResolutionCapable": True, "NSHumanReadableCopyright": "Copyright Vince Romanelli. MIT license.",
         "CFBundleDocumentTypes": [{"CFBundleTypeName": "Audio", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate", "LSItemContentTypes": ["public.audio", "public.folder"]}],
     }

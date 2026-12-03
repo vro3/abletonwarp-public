@@ -12,15 +12,15 @@ Describe the actual audio sources separately when discussing the original perfor
 
 **0–6 seconds:** Show the source waveform. “A bunch of you asked what was happening in that Ableton video. Here's one piece of the setup.”
 
-**6–15 seconds:** Drop the practice groove into Able Warp. “This finds the beat and prepares a real Ableton project around audio I already have.”
+**6–15 seconds:** Drop your audio into Able Warp. “This finds the beat and prepares a real Ableton project around audio I already have.”
 
 **15–28 seconds:** Show the generated Set and warp markers. Turn on the click. “The timing map is editable. The source audio stays intact, and I check it against the metronome.”
 
 **28–37 seconds:** Change the tempo and play along. “Now I can change the tempo and rehearse or perform with it.”
 
-**37–45 seconds:** Show the app and download location. “I'm giving away the Mac beta, a practice groove and a walkthrough. Try it, make something, and let me know where it helps—or where the timing needs work.”
+**37–45 seconds:** Show the app and download location. “I'm giving away version 1.0, a walkthrough. Try it, make something, and let me know where it helps—or where the timing needs work.”
 
-Only record the final download invitation after the beta release is published. Before that, use “I'm getting a free Mac beta ready for you.”
+Only record the final download invitation after the release is published. Before that, use “I'm getting a free Mac app ready for you.”
 
 ## Release caption
 
@@ -28,13 +28,13 @@ Only record the final download invitation after the beta release is published. B
 
 Able Warp takes a song or recording, estimates its timing, and creates a warped Live project. Processing happens on your Mac. No AI account or extra plug-ins.
 
-The Mac beta, an original practice groove and the walkthrough are free. It assumes 4/4 and still needs your ears—especially on live recordings and unusual intros.
+Able Warp 1.0, the walkthrough are free. It assumes 4/4 and still needs your ears—especially on live recordings and unusual intros.
 
 Download and supported setup: [insert the published GitHub release link].”
 
 ## Pinned comment
 
-“The walkthrough shows what the tool does and what still needs a listening check. It prepares timing in Ableton; it doesn't compose or generate a song. Start with the included practice groove.”
+“The walkthrough shows what the tool does and what still needs a listening check. It prepares timing in Ableton; it doesn't compose or generate a song. Drop in a track you know well.”
 
 ## Follow-up videos
 
@@ -43,4 +43,4 @@ Download and supported setup: [insert the published GitHub release link].”
 3. **When the computer gets it wrong:** half tempo, pickup, soft intro, manual correction.
 4. **The bigger rig:** distinguish warping from stem separation, MIDI, charts, lyrics and AbleSet.
 
-Give people the beta and the example without a purchase requirement. Use what they struggle with to decide whether fuller session preparation or instruction should become a paid product later.
+Give people the app and the example without a purchase requirement. Use what they struggle with to decide whether fuller session preparation or instruction should become a paid product later.

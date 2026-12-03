@@ -1,17 +1,17 @@
 # Able Warp
 
-**Your audio. On the grid.** A free Mac tool by Vince Romanelli that prepares songs and recordings for Ableton Live.
+**Able Warp 1.0.** Turn audio into warped Ableton Live projects.
 
-Drop in audio, get an estimated tempo and a warped Live Set, then listen and play. Audio processing happens on your Mac. No account, upload, AI subscription, Python installation, extra plug-ins, or AbleSet is needed when using the packaged app.
+Drop in your audio, then click **Prepare tracks**. Audio processing happens on your Mac. No account, upload, AI subscription, Python installation, extra plug-ins, or AbleSet is needed when using the packaged app.
 
 ![Able Warp Mac app](docs/Able-Warp.png)
 
 ## Start here
 
-The first Mac beta is being prepared for hands-on testing. Use the downloadable app when it is attached to a release; GitHub's “Source code” zip is developer source, not the app.
+Version 1.0 is prepared for hands-on testing. Use the downloadable app when it is attached to a release; GitHub's “Source code” zip is developer source, not the app.
 
 1. Unzip the complete download. Move **Able Warp.app** to Applications or another writable location.
-2. Open the app and choose **Try a practice groove**, or drop in your own audio.
+2. Open the app and drop in your audio or choose a folder.
 3. Click **Prepare tracks**. A new `… - Warped` folder is created next to your source by default. Change the destination in the app if needed.
 4. Save your current Ableton work, then open a prepared song's `.als`. The project contains its estimated tempo and warp map.
 5. Turn on the metronome. Listen to the beginning, middle, and end; review any warnings and adjust markers when needed.
@@ -20,7 +20,7 @@ See the [complete walkthrough](docs/WALKTHROUGH.md), or open **How it works** in
 
 ## Requirements and scope
 
-- **Apple Silicon Mac, macOS 15 or later.** Intel and Windows builds are not included in this beta.
+- **Apple Silicon Mac, macOS 15 or later.** Intel and Windows builds are not included in this release.
 - **Compatible Ableton Live.** The bundled template identifies itself as Live 12.4.16 and uses Complex warping. Version and edition compatibility must be checked before claiming broader support. See [Ableton's compatibility guidance](https://help.ableton.com/hc/en-us/articles/360000841004-Backward-Compatibility).
 - WAV, AIFF, FLAC, MP3 and M4A inputs. Folders include audio directly inside the folder, without recursive scanning.
 - Designed for sufficiently long, rhythmic recordings in **4/4**. Short loops, one shots, unusual meters and rubato passages may need manual preparation.
@@ -60,9 +60,9 @@ Live writes the `.asd` file. The app checks its stored markers; it does not manu
 
 No telemetry, account system, or audio upload is implemented. Documentation links open in a browser only when clicked.
 
-## Beta signing
+## App signing
 
-This initial test package is ad-hoc signed, **not Apple-notarized**. macOS may block a downloaded copy. If you choose to run it after verifying its source and checksum, use macOS **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper. See [Apple's instructions](https://support.apple.com/en-us/102445).
+This test package is ad-hoc signed, **not Apple-notarized**. macOS may block a downloaded copy. If you choose to run it after verifying its source and checksum, use macOS **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper. See [Apple's instructions](https://support.apple.com/en-us/102445).
 
 ## Build from source
 
