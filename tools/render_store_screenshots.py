@@ -34,5 +34,5 @@ source += r'''
 subprocess.run(["xcrun","swiftc","-parse-as-library","-swift-version","5","-O",str(build/"StoreScreens.swift"),str(ROOT/"mac/BrandMark.swift"),str(ROOT/"mac/SandboxJobs.swift"),"-module-cache-path",str(build/"swift-cache"),"-o",str(build/"store-screens"),"-framework","SwiftUI","-framework","AppKit"],check=True)
 output = ROOT / "app-store/screenshots"
 output.mkdir(parents=True,exist_ok=True)
-for name, page in [("01-prepare","prepare"),("02-how-it-works","guide"),("03-reuse","reuse")]:
+for name, page in [("01-prepare","prepare"),("02-how-it-works","guide")]:
     subprocess.run([str(build/"store-screens"),str(output/(name+".png")),page],check=True)
