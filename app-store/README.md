@@ -44,6 +44,11 @@ into package references.
 
 ## Verification
 
+Build 7's reconciled source and exported-package checks are recorded in
+[`verification-build-7.json`](verification-build-7.json). Builds 3–6 are superseded;
+do not select them for submission. The build 7 installer passed
+`xcrun altool --validate-app` with no errors. Apple processing/review is separate.
+
 - Nine Python tests pass, including Live's saved-tempo precision, the irregular-beat NaN regression and
   rejection of a frozen engine from older source.
 - Native file tests cover same-name inputs, source bytes, non-overwrite export,
@@ -52,12 +57,18 @@ into package references.
   105 BPM recording, generated projects, and exported them inside its container.
   A read of the separately created outside-container fixture was denied.
 - Xcode archive and App Store export succeeded.
-- 110 native binaries audited: no external non-system dependencies; macOS 15.0
+- 108 native binaries audited: no external non-system dependencies; macOS 15.0
   is the highest minimum deployment version. Apple signature verification passes
   with access to system trust services.
-- Real-song listening in Live, Save Default Clip/reimport, and a fresh physical
-  Mac remain hands-on checks. The automated sandbox probe does not substitute
-  for testing the native external file/folder pickers.
+- Live 12.4.16 opened and played the synthetic 105 BPM project. Save Default
+  Clip wrote all seven native sidecars; the final frozen engine and signed app
+  both verified 7/7. A new Set imported the WAV with Warp on, Complex mode,
+  and all five intended markers restored. Its saved XML was checked as well.
+- The signed Store app's native input/destination pickers, external export,
+  short-input reporting, active-job quit confirmation and verification CSV
+  copyback were exercised. The previous local app was preserved and the
+  verified sandboxed development build 7 was installed for further testing.
+- Subjective real-song listening and a fresh physical Mac remain untested.
 
 Validate the exported package with Apple's current upload tool before upload.
 App Store processing and review determine acceptance; a successful local archive

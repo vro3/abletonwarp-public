@@ -1,0 +1,52 @@
+{
+  "version": "1.0",
+  "build": "7",
+  "private_source_commit": "6974c503f25da82fde6e89888889b33d7c12292d",
+  "public_source_commit": "db4e7e32e9f9be6718f4bdc8bfe6bedaa702f8d5",
+  "source_tree": "662bb3da6d882fcba82a0d34e67a0a72ecb31336",
+  "package_sha256": "4a6a54256860381e08b5decaab6bbf01b5722348ecd960479b3c78ed5ed4616e",
+  "package_bytes": 252944678,
+  "checks": {
+    "python_regressions": 9,
+    "swift_file_tests": "passed",
+    "frozen_engine_formats": 7,
+    "source_audio_unchanged": true,
+    "duplicate_names_preserved": true,
+    "relocated_output_verified": true,
+    "native_audio_and_save_pickers": "passed",
+    "native_preparation_successes": 6,
+    "native_short_input_reported": 1,
+    "native_active_job_quit_confirmation": "passed",
+    "live_version": "12.4.16",
+    "live_fixture": "Original synthesized 105 BPM groove",
+    "live_project_loaded_and_played": true,
+    "live_saved_sidecars_verified": 7,
+    "fresh_import_warp_enabled": true,
+    "fresh_import_warp_mode": "Complex",
+    "fresh_import_markers_matched": 5,
+    "native_saved_defaults_verified": "7/7",
+    "relocated_sandbox_helper_preparation": "passed",
+    "outside_container_read_denied": true,
+    "main_and_helper_icons_512pt_2x": true,
+    "relative_links_inside_bundle": 257,
+    "python_and_helper_platform_metadata": "MacOSX",
+    "development_protoc_binaries": "removed",
+    "engine_source_manifest": "matches",
+    "strict_deep_apple_distribution_signature": "passed",
+    "archive": "succeeded",
+    "export": "succeeded",
+    "altool_validate_app": "VERIFY SUCCEEDED with no errors",
+    "native_dependency_audit": {
+      "native_binaries_checked": 108,
+      "external_non_system_links": [],
+      "minimum_macos": "15.0",
+      "libraries_requiring_newer_than_macos_15": {}
+    }
+  },
+  "not_tested": [
+    "Subjective listening to familiar commercial songs",
+    "Fresh physical Mac",
+    "Other macOS or Live versions/editions"
+  ],
+  "raw_evidence_location": "Local build checkout .build: package-7-evidence.json, native-audit-7.json, relocated-probe-7-result.json, native-ui-7-evidence.json, live-7-frozen-verify.jsonl, live-7-fresh-import.json, archive-7.log, export-7.log, validate-7.log"
+}
