@@ -66,7 +66,7 @@ This initial test package is ad-hoc signed, **not Apple-notarized**. macOS may b
 
 ## Build from source
 
-Requires Xcode command-line tools and Python 3.12. Build on Apple Silicon.
+Requires Xcode command-line tools and Python 3.12. Build on Apple Silicon. Quit a running Able Warp app before rebuilding its generated bundle.
 
 ```sh
 uv venv --python 3.12 .build-venv

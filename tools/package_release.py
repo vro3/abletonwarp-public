@@ -1,23 +1,36 @@
 """Create the reviewable beta download, practice pack and checksums. No upload."""
+import argparse
 import gzip
 import hashlib
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.0-beta.1"
 
 def main():
-    app = ROOT / "dist/Able Warp.app"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--app", type=Path, default=ROOT / "dist/Able Warp.app")
+    parser.add_argument("--replace", action="store_true", help="Replace the generated archives for this unpublished beta")
+    args = parser.parse_args()
+    app = args.app.resolve()
     if not app.exists():
         raise SystemExit("Build the app first.")
-    stage = ROOT / "release" / f"Able-Warp-{VERSION}-macOS-AppleSilicon"
-    if stage.exists():
-        raise SystemExit("A release staging folder already exists; preserve it or choose a new version.")
+    release = ROOT / "release"
+    release.mkdir(exist_ok=True)
+    name = f"Able-Warp-{VERSION}-macOS-AppleSilicon"
+    archive = release / f"{name}.zip"
+    if archive.exists() and not args.replace:
+        raise SystemExit("This beta archive exists. Use --replace only for an unpublished generated package.")
+    # Stage away from an opened app's Finder registration metadata.
+    workspace = Path(tempfile.mkdtemp(prefix="ablewarp-release-"))
+    stage = workspace / name
     stage.mkdir(parents=True)
     shutil.copytree(app, stage / app.name, symlinks=True)
+    subprocess.run(["codesign", "--verify", "--deep", "--strict", str(stage / app.name)], check=True)
     shutil.copy2(ROOT / "docs/START-HERE.html", stage / "START HERE.html")
     shutil.copy2(ROOT / "LICENSE", stage / "LICENSE.txt")
     shutil.copy2(ROOT / "README.md", stage / "README.txt")
@@ -38,10 +51,9 @@ def main():
         "The matching unmodified FFmpeg source and exact build options are included alongside the app.\n"
         "https://github.com/vro3/abletonwarp-public\n"
     )
-    archive = stage.with_name(stage.name + ".zip")
     subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(stage), str(archive)], check=True)
     # The free practice pack does not require the app to open in compatible Live.
-    practice = ROOT / "release/Practice Pack"
+    practice = workspace / "Practice Pack"
     practice.mkdir()
     engine = app / "Contents/Resources/Engine/ablewarp-engine"
     subprocess.run([str(engine), "prepare", str(ROOT / "demo/Practice Groove.wav"), "--destination", str(practice)], check=True)
@@ -53,7 +65,7 @@ def main():
             if absolute is not None:
                 absolute.set("Value", "")
         als.write_bytes(gzip.compress(ET.tostring(tree, encoding="utf-8", xml_declaration=True)))
-    practice_zip = ROOT / "release/Able-Warp-Practice-Pack.zip"
+    practice_zip = release / "Able-Warp-Practice-Pack.zip"
     subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(practice), str(practice_zip)], check=True)
     hashes = []
     for path in (archive, practice_zip):
