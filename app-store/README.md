@@ -1,0 +1,58 @@
+# Mac App Store delivery
+
+Able Warp is a free macOS app, bundle ID `com.vrcg.ablewarp`, Apple ID `6842286394`.
+The App Store Connect record is [here](https://appstoreconnect.apple.com/apps/6842286394/distribution).
+Version 1.0 uses build 3. The source listing is `listing.json`; the screenshot
+renderer reads the actual SwiftUI views and includes no personal recordings.
+
+## Build
+
+Build the pinned direct-distribution engine with `tools/build_mac.py` first, as
+described in the main README. Then stage that verified app for Xcode:
+
+```sh
+python3 tools/prepare_store.py --app '/path/to/Able Warp.app' --ffmpeg-source '/path/to/ffmpeg-9.0.2.tar.xz'
+xcodebuild -project mac/AbleWarp.xcodeproj -scheme AbleWarp -configuration Release -destination 'generic/platform=macOS' -archivePath .build/AbleWarp.xcarchive archive -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath .build/AbleWarp.xcarchive -exportOptionsPlist mac/ExportOptions.plist -exportPath .build/AppStoreExport -allowProvisioningUpdates
+```
+
+An authorized Apple Developer account must be configured in Xcode, or supply
+Xcode's authentication-key arguments. Never commit signing keys or profiles.
+XcodeGen regenerates the project from `mac/project.yml`.
+
+`tools/embed_store_engine.py` separates native code and data in a conventional
+nested helper app. Cross-links preserve PyInstaller's import paths. It signs
+native libraries and frameworks inside-out with Xcode's selected identity.
+Executable helpers have exactly sandbox + inherit entitlements, following
+[Apple's helper guidance](https://developer.apple.com/documentation/xcode/embedding-a-helper-tool-in-a-sandboxed-app).
+The main app has sandbox + user-selected read/write. It requests no network,
+microphone, automation, or broad filesystem access.
+
+The native parent holds selected URL scopes, stages private input copies, runs
+the engine inside the container, and atomically exports a new uniquely named
+folder. Python and FFmpeg never need the native parent's dynamic file grants.
+Matching FFmpeg source and third-party notices are included inside the app.
+
+## Verification
+
+- Six existing Python tests pass.
+- Native file tests cover same-name inputs, source bytes, non-overwrite export,
+  path remapping, verification staging, and cancellation.
+- An Apple Development signed sandbox probe processed the original synthetic
+  105 BPM recording, generated projects, and exported them inside its container.
+  A read of the separately created outside-container fixture was denied.
+- Xcode archive and App Store export succeeded.
+- 110 native binaries audited: no external non-system dependencies; macOS 15.0
+  is the highest minimum deployment version. Apple signature verification passes
+  with access to system trust services.
+- Real-song listening in Live, Save Default Clip/reimport, and a fresh physical
+  Mac remain hands-on checks. The automated sandbox probe does not substitute
+  for testing the native external file/folder pickers.
+
+Validate the exported package with Apple's current upload tool before upload.
+App Store processing and review determine acceptance; a successful local archive
+or export does not mean the app is approved or available for download.
+
+The privacy answers are saved as Data Not Collected. Publishing those answers
+requires Apple's accuracy confirmation. App Review contact reuse requires
+explicit authorization; no private contact details are stored in this repo.

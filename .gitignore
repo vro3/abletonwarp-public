@@ -7,3 +7,5 @@ dist/
 release/
 # Local logs and test output are evidence, not shipped source.
 *.log
+# XcodeGen recreates this project; per-user IDE state is local.
+mac/AbleWarp.xcodeproj/

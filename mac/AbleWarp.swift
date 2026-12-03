@@ -36,6 +36,12 @@ struct TrackItem: Identifiable {
     private var process: Process?
     private var cancelled = false
     private var diagnosticURL: URL?
+    private var inputScopes: [URL] = []
+    private var destinationScope: URL?
+    private var outputScope: URL?
+    private var destinationAuthorized = false
+    private var stagingTask: Task<SandboxJob, Error>?
+    private var sandboxed: Bool { Bundle.main.object(forInfoDictionaryKey: "AbleWarpSandboxedEngine") as? Bool == true }
     private let formats: Set<String> = ["wav", "aif", "aiff", "flac", "mp3", "m4a"]
     init() { Self.active = self }
     var resource: URL { Bundle.main.resourceURL! }
@@ -46,6 +52,7 @@ struct TrackItem: Identifiable {
         if finished { clear() }
         var added: [URL] = []
         for url in urls {
+            if url.startAccessingSecurityScopedResource() { inputScopes.append(url) }
             var directory: ObjCBool = false
             guard FileManager.default.fileExists(atPath: url.path, isDirectory: &directory) else { continue }
             if directory.boolValue {
@@ -82,7 +89,7 @@ struct TrackItem: Identifiable {
         if dialog.runModal() == .OK { add(dialog.urls) }
     }
 
-    func chooseDestination() {
+    @discardableResult func chooseDestination() -> Bool {
         let dialog = NSOpenPanel()
         dialog.title = "Choose save location"
         dialog.canChooseFiles = false
@@ -90,20 +97,36 @@ struct TrackItem: Identifiable {
         dialog.canCreateDirectories = true
         dialog.prompt = "Choose location"
         dialog.directoryURL = destination
-        if dialog.runModal() == .OK { destination = dialog.url }
+        guard dialog.runModal() == .OK, let url = dialog.url else { return false }
+        destinationScope?.stopAccessingSecurityScopedResource()
+        destinationScope = url.startAccessingSecurityScopedResource() ? url : nil
+        destination = url
+        destinationAuthorized = true
+        return true
     }
 
     func clear() {
         guard !busy else { return }
+        inputScopes.forEach { $0.stopAccessingSecurityScopedResource() }
+        inputScopes = []
+        outputScope?.stopAccessingSecurityScopedResource(); outputScope = nil
         tracks = []; output = nil; finished = false; error = nil
         verified = 0; progress = 0; status = "Ready when you are."
     }
 
     func prepare() {
-        guard canPrepare, let destination else { return }
+        guard canPrepare else { return }
+        if sandboxed && !destinationAuthorized && !chooseDestination() { return }
+        guard let destination else { return }
         error = nil; progress = 0; output = nil; cancelled = false
         for index in tracks.indices { tracks[index].status = "Queued" }
-        start(["prepare"] + tracks.map(\.url.path) + ["--destination", destination.path])
+        if sandboxed {
+            stage(inputs: tracks.map(\.url)) { job in
+                self.start(["prepare"] + job.inputs.map(\.path) + ["--destination", job.work.path], job: job, destination: destination)
+            }
+        } else {
+            start(["prepare"] + tracks.map(\.url.path) + ["--destination", destination.path])
+        }
     }
 
     func checkOutput(choose: Bool = false) {
@@ -115,30 +138,58 @@ struct TrackItem: Identifiable {
             dialog.canChooseDirectories = true
             dialog.prompt = "Check folder"
             guard dialog.runModal() == .OK else { return }
+            outputScope?.stopAccessingSecurityScopedResource()
             output = dialog.url
+            outputScope = output.flatMap { $0.startAccessingSecurityScopedResource() ? $0 : nil }
         }
         guard let output else { return }
         error = nil; cancelled = false
-        start(["verify", output.path])
+        if sandboxed {
+            stage(verifying: output) { job in self.start(["verify", job.work.path], job: job) }
+        } else {
+            start(["verify", output.path])
+        }
     }
 
     func cancel() {
         cancelled = true
-        process?.terminate()
+        stagingTask?.cancel()
+        if process?.isRunning == true { process?.terminate() }
         status = "Stopping…"
     }
 
-    private func start(_ arguments: [String]) {
-        let engine = resource.appendingPathComponent("Engine/ablewarp-engine")
+    private func stage(inputs: [URL] = [], verifying: URL? = nil, ready: @escaping (SandboxJob) -> Void) {
+        busy = true
+        status = verifying == nil ? "Copying audio for preparation…" : "Checking your saved project…"
+        let worker = Task.detached(priority: .userInitiated) { try SandboxJob.stage(inputs: inputs, verifying: verifying) }
+        stagingTask = worker
+        Task {
+            do {
+                let job = try await worker.value
+                stagingTask = nil
+                if cancelled { job.clean(); busy = false; status = "Stopped. Your original audio is safe."; return }
+                ready(job)
+            } catch {
+                busy = false; stagingTask = nil
+                if cancelled { status = "Stopped. Your original audio is safe." }
+                else { self.error = "Could not copy the selected audio. Choose the files again and check free disk space. \(error.localizedDescription)" }
+            }
+        }
+    }
+
+    private func start(_ arguments: [String], job: SandboxJob? = nil, destination: URL? = nil) {
+        let engineRoot = sandboxed ? Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/AudioEngine.app/Contents/MacOS") : resource.appendingPathComponent("Engine")
+        let engine = engineRoot.appendingPathComponent("ablewarp-engine")
         guard FileManager.default.isExecutableFile(atPath: engine.path) else {
-            error = "The audio engine is missing. Open the app from the complete Able Warp download."
+            error = "The audio engine is missing. Reinstall Able Warp."
+            busy = false; job?.clean()
             return
         }
         let task = Process()
         task.executableURL = engine
         task.arguments = arguments
         var environment = ProcessInfo.processInfo.environment
-        environment["PATH"] = resource.appendingPathComponent("Engine/_internal/bin").path + ":/usr/bin:/bin"
+        environment["PATH"] = engineRoot.appendingPathComponent("_internal/bin").path + ":/usr/bin:/bin"
         environment["PYTHONPATH"] = nil
         environment["PYTHONHOME"] = nil
         environment["OMP_NUM_THREADS"] = "6"
@@ -151,6 +202,7 @@ struct TrackItem: Identifiable {
         FileManager.default.createFile(atPath: log.path, contents: nil)
         guard let logHandle = try? FileHandle(forWritingTo: log) else {
             error = "Could not create a local diagnostic log. Check available disk space."
+            busy = false; job?.clean()
             return
         }
         task.standardError = logHandle
@@ -158,17 +210,38 @@ struct TrackItem: Identifiable {
         do { try task.run() } catch {
             self.error = "Could not start the audio engine: \(error.localizedDescription)"
             try? logHandle.close()
+            busy = false; job?.clean()
             return
         }
         busy = true; process = task; status = "Starting the local beat detector…"
         Task {
+            var retainForRecovery = false
             do {
                 for try await line in pipe.fileHandleForReading.bytes.lines {
                     guard let data = line.data(using: .utf8),
                           let event = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
-                    receive(event)
+                    if cancelled { continue }
+                    if let job, event["type"] as? String == "complete",
+                       let path = event["output"] as? String, let destination {
+                        status = "Saving prepared projects…"
+                        do {
+                            let source = URL(fileURLWithPath: path)
+                            let saved = try await Task.detached(priority: .userInitiated) { try job.export(source, to: destination) }.value
+                            receive(SandboxJob.remap(event, from: source, to: saved))
+                        } catch {
+                            // Keep the complete private copy available for recovery.
+                            retainForRecovery = true
+                            receive(event)
+                            self.error = "Could not save to the chosen location. Your prepared projects are safe in the folder shown by Show prepared folder. \(error.localizedDescription)"
+                        }
+                    } else if let job, let original = job.original, event["type"] as? String == "verified" {
+                        receive(SandboxJob.remap(event, from: job.work, to: original))
+                    } else {
+                        receive(event)
+                    }
                 }
             } catch { if !cancelled { self.error = error.localizedDescription } }
+            if !retainForRecovery { job?.clean() }
             task.waitUntilExit()
             try? logHandle.close()
             busy = false; process = nil
@@ -242,18 +315,6 @@ struct TrackItem: Identifiable {
     }
     func openLog() {
         if let diagnosticURL { NSWorkspace.shared.open(diagnosticURL) }
-    }
-}
-
-struct WaveMark: View {
-    var large = false
-    var body: some View {
-        HStack(spacing: large ? 5 : 3) {
-            ForEach(Array([0.30, 0.60, 1.0, 0.45, 0.80, 0.35].enumerated()), id: \.offset) { _, height in
-                Capsule().fill(accent).frame(width: large ? 5 : 3, height: (large ? 40 : 26) * height)
-            }
-        }
-        .accessibilityLabel("Able Warp")
     }
 }
 
@@ -472,7 +533,7 @@ struct ContentView: View {
     private var guide: some View {
         VStack(alignment: .leading, spacing: 24) {
             title("How it works", "Able Warp prepares your recording for Ableton Live. Your source audio stays intact; Live does the stretching during playback.")
-            step("01", "Drop in your audio", "Choose a song, several recordings, or a folder. A new output folder is created beside the source by default. You can choose another destination.")
+            step("01", "Drop in your audio", "Choose a song, several recordings, or a folder. Choose where to save the prepared projects. Able Warp creates a new folder there and keeps your original audio intact.")
             step("02", "Prepare your projects", "Beat This! estimates beats and downbeats. Able Warp builds a timing map and one Live Set per track, with the detected tempo already set.")
             step("03", "Open it. Listen. Play.", "Save your current Ableton work, then open the song’s Set. Turn on the metronome and listen at the beginning, middle, and end. The empty opening bar gives you a click before the track.")
             step("04", "Make it yours", "Change the Set tempo to practice or perform. Review any warnings and adjust markers in Live when the musical phrasing calls for it.")

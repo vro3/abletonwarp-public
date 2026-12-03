@@ -102,8 +102,8 @@ def main():
     for name in ("ffmpeg", "ffprobe"):
         shutil.copy2(build / "audio-tools" / name, engine / "_internal/bin" / name)
     shutil.copy2(ROOT / "docs/START-HERE.html", engine / "_internal/START-HERE.html")
-    run(["xcrun", "swiftc", "-parse-as-library", "-swift-version", "5", "-O", "-target", "arm64-apple-macos15.0", "-module-cache-path", str(build / "swift-cache"), ROOT / "mac/AbleWarp.swift", "-o", build / "AbleWarp", "-framework", "SwiftUI", "-framework", "AppKit"])
-    run(["xcrun", "swiftc", ROOT / "mac/Icon.swift", "-o", build / "make-icon", "-module-cache-path", build / "swift-cache", "-framework", "AppKit"])
+    run(["xcrun", "swiftc", "-parse-as-library", "-swift-version", "5", "-O", "-target", "arm64-apple-macos15.0", "-module-cache-path", str(build / "swift-cache"), ROOT / "mac/AbleWarp.swift", ROOT / "mac/BrandMark.swift", ROOT / "mac/SandboxJobs.swift", "-o", build / "AbleWarp", "-framework", "SwiftUI", "-framework", "AppKit"])
+    run(["xcrun", "swiftc", "-parse-as-library", ROOT / "mac/Icon.swift", ROOT / "mac/BrandMark.swift", "-o", build / "make-icon", "-module-cache-path", build / "swift-cache", "-framework", "AppKit"])
     run([build / "make-icon", build / "AppIcon.iconset"])
     run(["iconutil", "-c", "icns", build / "AppIcon.iconset", "-o", build / "AppIcon.icns"])
     app = args.output.resolve()
@@ -127,7 +127,7 @@ def main():
     plist = {
         "CFBundleName": "Able Warp", "CFBundleDisplayName": "Able Warp", "CFBundleIdentifier": "com.vrcg.ablewarp",
         "CFBundleExecutable": "AbleWarp", "CFBundlePackageType": "APPL", "CFBundleIconFile": "AppIcon",
-        "CFBundleShortVersionString": VERSION, "CFBundleVersion": "2", "LSMinimumSystemVersion": "15.0",
+        "CFBundleShortVersionString": VERSION, "CFBundleVersion": "3", "LSMinimumSystemVersion": "15.0",
         "NSHighResolutionCapable": True, "NSHumanReadableCopyright": "Copyright Vince Romanelli. MIT license.",
         "CFBundleDocumentTypes": [{"CFBundleTypeName": "Audio", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate", "LSItemContentTypes": ["public.audio", "public.folder"]}],
     }
