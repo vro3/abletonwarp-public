@@ -6,6 +6,7 @@ import shutil
 import struct
 import subprocess
 from sign_engine import sign_engine, ENTITLEMENTS
+from check_store_icon import check_icon
 
 ROOT = Path(__file__).resolve().parents[1]
 app = Path(os.environ["TARGET_BUILD_DIR"]) / os.environ["CONTENTS_FOLDER_PATH"]
@@ -63,9 +64,11 @@ def link_data(data, code):
 link_data(internal, frameworks)
 (contents / "Info.plist").write_bytes(plistlib.dumps({
     "CFBundleIdentifier":"com.vrcg.ablewarp.audioengine", "CFBundleName":"Able Warp Audio Engine",
-    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":"4",
+    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":"5",
     "CFBundleShortVersionString":"1.0", "LSMinimumSystemVersion":"15.0", "LSUIElement":True,
+    "CFBundleIconFile":"AppIcon",
 }))
+shutil.copy2(ROOT / ".build/AppIcon.icns", resources / "AppIcon.icns")
 identity = os.environ.get("EXPANDED_CODE_SIGN_IDENTITY") or "-"
 sign_engine(contents, identity)
 subprocess.run(["codesign", "--force", "--sign", identity, "--options", "runtime", "--entitlements", str(ENTITLEMENTS), str(engine_app)], check=True)
@@ -73,3 +76,9 @@ outer_resources = app / "Resources"
 outer_resources.mkdir(exist_ok=True)
 shutil.copytree(ROOT / ".build/StoreNotices", outer_resources / "Notices", dirs_exist_ok=True)
 shutil.copy2(ROOT / "docs/START-HERE.html", outer_resources / "START-HERE.html")
+
+# Keep the full native ICNS, including 512pt @2x, even if actool emits a
+# reduced legacy icon alongside Assets.car.
+shutil.copy2(ROOT / ".build/AppIcon.icns", outer_resources / "AppIcon.icns")
+# Fail before archive/export if asset staging omitted the required icon.
+check_icon(outer_resources / "AppIcon.icns")

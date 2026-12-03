@@ -25,6 +25,7 @@ def main():
     shutil.copy2(a.ffmpeg_source, notices / a.ffmpeg_source.name)
     subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(ROOT / "mac/Icon.swift"), str(ROOT / "mac/BrandMark.swift"), "-o", str(build / "make-icon"), "-module-cache-path", str(build / "swift-cache"), "-framework", "AppKit", "-framework", "SwiftUI"], check=True)
     subprocess.run([str(build / "make-icon"), str(build / "AppIcon.iconset")], check=True)
+    subprocess.run(["iconutil", "-c", "icns", str(build / "AppIcon.iconset"), "-o", str(build / "AppIcon.icns")], check=True)
     catalog = build / "StoreAssets.xcassets/AppIcon.appiconset"
     catalog.mkdir(parents=True, exist_ok=True)
     images = []
