@@ -2,6 +2,8 @@
 
 **Able Warp 1.0.** Turn audio into warped Ableton Live projects.
 
+Made by [Performance Percussion](https://performancepercussion.com/).
+
 Drop in your audio, then click **Prepare tracks**. Audio processing happens on your Mac. No account, upload, AI subscription, Python installation, extra plug-ins, or AbleSet is needed when using the packaged app.
 
 ![Able Warp Mac app](docs/Able-Warp.png)

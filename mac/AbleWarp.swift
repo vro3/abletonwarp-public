@@ -84,11 +84,11 @@ struct TrackItem: Identifiable {
 
     func chooseDestination() {
         let dialog = NSOpenPanel()
-        dialog.title = "Save prepared projects beside this folder"
+        dialog.title = "Choose save location"
         dialog.canChooseFiles = false
         dialog.canChooseDirectories = true
         dialog.canCreateDirectories = true
-        dialog.prompt = "Save here"
+        dialog.prompt = "Choose location"
         dialog.directoryURL = destination
         if dialog.runModal() == .OK { destination = dialog.url }
     }
@@ -313,11 +313,11 @@ struct ContentView: View {
             nav("reuse", "Reuse in any Set", "arrow.triangle.2.circlepath")
             nav("credits", "About & credits", "heart")
             Spacer()
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 7) { Circle().fill(accent).frame(width: 5, height: 5); Text("LOCAL BY DESIGN").tracking(1.2) }
-                    .font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(accentText)
-                Text("Your audio stays on your Mac.").font(.system(size: 11)).foregroundStyle(muted)
-                Text("Made by Vince Romanelli").font(.system(size: 10)).foregroundStyle(muted.opacity(0.7)).padding(.top, 12)
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Made by").font(.system(size: 10)).foregroundStyle(muted)
+                Link("Performance Percussion", destination: URL(string: "https://performancepercussion.com/")!)
+                    .font(.system(size: 11, weight: .medium)).foregroundStyle(accentText)
+                    .help("performancepercussion.com")
             }.padding(.bottom, 28)
         }.padding(.horizontal, 23).frame(maxHeight: .infinity).background(raised)
     }
@@ -445,12 +445,12 @@ struct ContentView: View {
                 HStack {
                     Image(systemName: "folder").foregroundStyle(muted)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("SAVE PREPARED PROJECTS BESIDE YOUR AUDIO").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(0.5).foregroundStyle(muted)
+                        Text("Save to").font(.system(size: 11, weight: .medium)).foregroundStyle(muted)
                         Text(model.destination?.path.replacingOccurrences(of: NSHomeDirectory(), with: "~") ?? "Choose audio to set the destination")
                             .font(.system(size: 11)).lineLimit(1).truncationMode(.middle).help(model.destination?.path ?? "")
                     }
                     Spacer()
-                    Button("Change…") { model.chooseDestination() }.disabled(model.busy).buttonStyle(.plain).foregroundStyle(accentText).font(.system(size: 11))
+                    Button("Choose location…") { model.chooseDestination() }.disabled(model.busy).buttonStyle(.plain).foregroundStyle(accentText).font(.system(size: 11))
                 }
             }
             HStack {
@@ -508,7 +508,7 @@ struct ContentView: View {
     }
     private var credits: some View {
         VStack(alignment: .leading, spacing: 24) {
-            title("About Able Warp", "Built by Vince Romanelli to make audio preparation easier for musicians. Free, open source, and made to share.")
+            title("About Able Warp", "Made by Performance Percussion. Free, open source, and made to share.")
             note("AI ASSISTED PREPARATION", "Beat This! is a machine-learning model that estimates timing. Able Warp writes a Live project around your audio; it does not generate a song. Your musical decisions and final listening check matter.")
             note("PRIVATE BY DEFAULT", "The audio engine and model are included. Audio analysis runs locally. There is no account, telemetry, upload, or subscription. External documentation links open only when you click them.")
             note("BUILT WITH", "Beat This! by Francesco Foscarin, Jan Schlüter and Gerhard Widmer at JKU; PyTorch; NumPy; FFmpeg; Python; PyInstaller; and Apple SwiftUI. Full third-party notices and the matching FFmpeg source are included in the download.")
