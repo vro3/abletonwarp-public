@@ -1,0 +1,36 @@
+{
+  "version": "1.0",
+  "build": "7",
+  "filename": "Able-Warp-1.0-build7-arm64.dmg",
+  "bytes": 208246171,
+  "sha256": "5af75685e010ab74aa986a250d42e6db12be828c73c87bf814b3e1bb7a660d50",
+  "r2Key": "free/able-warp/1.0/build7/5af75685e010ab74aa986a250d42e6db12be828c73c87bf814b3e1bb7a660d50/Able-Warp-1.0-build7-arm64.dmg",
+  "notary_id": "39514368-c95c-454d-a089-518b84b055c8",
+  "notarization": "Accepted",
+  "filesystem": "APFS",
+  "source_commit": "6974c503f25da82fde6e89888889b33d7c12292d",
+  "compression": "ULMO (LZMA)",
+  "checks": {
+    "strict_mounted_app_signature": "passed",
+    "gatekeeper_disk_image": "Notarized Developer ID",
+    "gatekeeper_mounted_app": "Notarized Developer ID",
+    "stapler_validation": "passed",
+    "portable_relative_links": 257,
+    "engine_source_manifest": "matches",
+    "dependency_audit": {
+      "native_binaries_checked": 108,
+      "external_non_system_links": [],
+      "minimum_macos": "15.0",
+      "libraries_requiring_newer_than_macos_15": {}
+    },
+    "native_preparation": {
+      "native_pickers": true,
+      "prepared_tracks": 1,
+      "bpm": 104.99,
+      "failures": 0,
+      "source_preserved": true,
+      "tested_audio": "original synthetic 105 BPM groove"
+    },
+    "private_r2_whole_object_readback": "SHA-256 and byte count match"
+  }
+}

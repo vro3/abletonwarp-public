@@ -1,6 +1,6 @@
 # Version 1.0 test handoff
 
-Version 1.0 build 7 is submitted and **Waiting for Review**, free with automatic release after Apple approves it. Its signed installer passed Apple's validator with no errors, and Apple marked it VALID before selection. [The release evidence](../app-store/verification-build-7.json) identifies the exact source and package checksum; [submission readback](../app-store/submission-build-7.json) records the accepted review submission. The app is not yet publicly available.
+Version 1.0 build 7 is submitted and **Waiting for Review**, free with automatic release after Apple approves it. Its signed installer passed Apple's validator with no errors, and Apple marked it VALID before selection. [The release evidence](../app-store/verification-build-7.json) identifies the exact source and package checksum; [submission readback](../app-store/submission-build-7.json) records the accepted review submission. The Mac App Store version is not yet publicly available. The direct download is available free from [Performance Percussion](https://performancepercussion.com/store/able-warp/).
 
 ## Checks completed
 
@@ -24,6 +24,6 @@ The synthetic playback, native sidecar export and fresh WAV import above are ver
 
 ## Distribution
 
-The local installed build 7 is the sandboxed Apple Development build from the successful Xcode archive. Its exported App Store installer has a valid strict deep Apple distribution signature and passed `altool --validate-app`. The direct-download test package is still ad-hoc signed and not notarized. Normal Xcode automatic signing worked; no signing identities were enumerated.
+The local installed build 7 is the sandboxed Apple Development build from the successful Xcode archive. Its exported App Store installer has a valid strict deep Apple distribution signature and passed `altool --validate-app`. The direct-download installer is Developer ID signed, notarized and stapled. Both its disk image and mounted application pass Gatekeeper and strict signature verification. Native audio/save pickers and preparation passed at 104.99 BPM with original/copy hashes preserved. See [the release record](../direct-release/release-1.0-build7.json). Normal Xcode automatic signing worked; no signing identities were enumerated.
 
 The source is MIT, the synthesized practice audio is CC0, and bundled dependency notices accompany the app. Matching FFmpeg source and build options are included with the app package. No social posts have been sent; `docs/LAUNCH-KIT.md` contains draft copy for Vince.

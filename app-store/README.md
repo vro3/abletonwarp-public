@@ -9,7 +9,7 @@ renderer reads the actual SwiftUI views and includes no personal recordings.
 Submitted December 3, 2026 at 11:25 AM CST: **Waiting for Review**, free, with
 automatic release after approval. Build 7 is VALID and selected; builds 3–6 are
 superseded. [Submission readback](submission-build-7.json) records the exact
-submission, build and installer checksum. The app is not yet publicly available.
+submission, build and installer checksum. The Mac App Store version is not yet publicly available. A separate [free direct download](https://performancepercussion.com/store/able-warp/) is Developer ID signed and notarized; see [the direct-release record](../DIRECT-RELEASE.md).
 
 ## Build
 

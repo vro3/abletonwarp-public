@@ -10,9 +10,9 @@ Drop in your audio, then click **Prepare tracks**. Audio processing happens on y
 
 ## Start here
 
-Version 1.0 is prepared for hands-on testing. Use the downloadable app when it is attached to a release; GitHub's “Source code” zip is developer source, not the app.
+Get the free **version 1.0** app from [Performance Percussion](https://performancepercussion.com/store/able-warp/). Enter your email for a download link; newsletter signup is optional. GitHub's “Source code” zip is developer source, not the app.
 
-1. Unzip the complete download. Move **Able Warp.app** to Applications or another writable location.
+1. Open the downloaded DMG and drag **Able Warp.app** into Applications.
 2. Open the app and drop in your audio or choose a folder.
 3. Click **Prepare tracks**. A new `… - Warped` folder is created next to your source by default. Change the destination in the app if needed.
 4. Save your current Ableton work, then open a prepared song's `.als`. The project contains its estimated tempo and warp map.
@@ -64,7 +64,7 @@ No telemetry, account system, or audio upload is implemented. Documentation link
 
 ## App signing
 
-This test package is ad-hoc signed, **not Apple-notarized**. macOS may block a downloaded copy. If you choose to run it after verifying its source and checksum, use macOS **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper. See [Apple's instructions](https://support.apple.com/en-us/102445).
+The version 1.0 installer from Performance Percussion is Developer ID signed, Apple notarized and stapled. See [the direct-release record](DIRECT-RELEASE.md) for its checksum and verification. The Mac App Store submission is separate and remains subject to Apple review.
 
 ## Build from source
 

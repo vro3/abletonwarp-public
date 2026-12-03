@@ -1,0 +1,16 @@
+Able Warp 1.0
+
+Drag Able Warp into Applications, then open it.
+Requires an Apple silicon Mac with macOS 15 or later.
+
+Choose audio and a save location, then click Prepare tracks. Your source recordings are preserved. The app bundles its timing model and audio engine; no Python, plug-ins or model downloads are needed.
+
+Open a generated project in Ableton Live to review timing and play. Projects have been tested in Live 12.4.16; Ableton Live is sold separately.
+
+To reuse the copied audio in other Sets, open the batch Set in Live and use Save Default Clip. Back in Able Warp, check the saved settings. Keep each copied audio file and its .asd file together. The in-app guide and START HERE.html explain this process.
+
+Timing is estimated. Rhythmic recordings in 4/4 work best; review warnings and listen against Live's metronome.
+
+Third-party licenses and matching FFmpeg source are inside Able Warp.app/Contents/Resources/Notices.
+Application source: https://github.com/vro3/abletonwarp-public
+Support: https://performancepercussion.com/support/
