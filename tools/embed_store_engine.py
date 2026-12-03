@@ -63,7 +63,7 @@ def link_data(data, code):
 link_data(internal, frameworks)
 (contents / "Info.plist").write_bytes(plistlib.dumps({
     "CFBundleIdentifier":"com.vrcg.ablewarp.audioengine", "CFBundleName":"Able Warp Audio Engine",
-    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":"3",
+    "CFBundleExecutable":"ablewarp-engine", "CFBundlePackageType":"APPL", "CFBundleVersion":"4",
     "CFBundleShortVersionString":"1.0", "LSMinimumSystemVersion":"15.0", "LSUIElement":True,
 }))
 identity = os.environ.get("EXPANDED_CODE_SIGN_IDENTITY") or "-"

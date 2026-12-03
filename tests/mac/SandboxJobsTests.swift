@@ -32,11 +32,15 @@ import Foundation
         let verify = try SandboxJob.stage(verifying:first)
         defer { verify.clean() }
         check(try Data(contentsOf: verify.work.appendingPathComponent("audio.wav")) == Data([7,8,9]))
+        try Data("Original\n".utf8).write(to: first.appendingPathComponent("Warp timing review.csv"))
+        try Data("Updated\n".utf8).write(to: verify.work.appendingPathComponent("Warp timing review.csv"))
+        try verify.exportVerificationCSV(from: verify.work, to: first)
+        check(try Data(contentsOf: first.appendingPathComponent("Warp timing review.csv")) == Data("Updated\n".utf8))
         check(try Data(contentsOf: sources[0]) == Data([1,2,3]))
         let cancel = Task { try Task.checkCancellation(); return try SandboxJob.stage(inputs:sources) }
         cancel.cancel()
         do { let unexpected = try await cancel.value; unexpected.clean(); fatalError("Cancelled staging succeeded") }
         catch is CancellationError {}
-        print("PASS: duplicate names, byte preservation, non-overwrite export, path remapping, verification staging, cancellation")
+        print("PASS: duplicate names, byte preservation, non-overwrite export, path remapping, verification staging and CSV refresh, cancellation")
     }
 }

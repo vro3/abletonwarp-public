@@ -59,6 +59,25 @@ struct SandboxJob {
         }
     }
 
+    func exportVerificationCSV(from work: URL, to original: URL) throws {
+        let sourceCSV = work.appendingPathComponent("Warp timing review.csv")
+        guard FileManager.default.fileExists(atPath: sourceCSV.path) else { return }
+        let destinationCSV = original.appendingPathComponent("Warp timing review.csv")
+        let fm = FileManager.default
+        let staging = original.appendingPathComponent(".Warp timing review-\(UUID().uuidString).csv.tmp")
+        do {
+            try fm.copyItem(at: sourceCSV, to: staging)
+            if fm.fileExists(atPath: destinationCSV.path) {
+                _ = try fm.replaceItemAt(destinationCSV, withItemAt: staging)
+            } else {
+                try fm.moveItem(at: staging, to: destinationCSV)
+            }
+        } catch {
+            try? fm.removeItem(at: staging)
+            throw error
+        }
+    }
+
     func clean() { try? FileManager.default.removeItem(at: root) }
 
     static func remap(_ event: [String: Any], from: URL, to: URL) -> [String: Any] {

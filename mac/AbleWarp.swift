@@ -41,6 +41,7 @@ struct TrackItem: Identifiable {
     private var outputScope: URL?
     private var destinationAuthorized = false
     private var stagingTask: Task<SandboxJob, Error>?
+    private var exportTask: Task<URL, Error>?
     private var sandboxed: Bool { Bundle.main.object(forInfoDictionaryKey: "AbleWarpSandboxedEngine") as? Bool == true }
     private let formats: Set<String> = ["wav", "aif", "aiff", "flac", "mp3", "m4a"]
     init() { Self.active = self }
@@ -154,6 +155,7 @@ struct TrackItem: Identifiable {
     func cancel() {
         cancelled = true
         stagingTask?.cancel()
+        exportTask?.cancel()
         if process?.isRunning == true { process?.terminate() }
         status = "Stopping…"
     }
@@ -226,16 +228,34 @@ struct TrackItem: Identifiable {
                         status = "Saving prepared projects…"
                         do {
                             let source = URL(fileURLWithPath: path)
-                            let saved = try await Task.detached(priority: .userInitiated) { try job.export(source, to: destination) }.value
-                            receive(SandboxJob.remap(event, from: source, to: saved))
+                            let worker = Task.detached(priority: .userInitiated) { try job.export(source, to: destination) }
+                            exportTask = worker
+                            let saved = try await worker.value
+                            exportTask = nil
+                            if !cancelled {
+                                receive(SandboxJob.remap(event, from: source, to: saved))
+                            }
+                        } catch is CancellationError {
+                            exportTask = nil
                         } catch {
-                            // Keep the complete private copy available for recovery.
-                            retainForRecovery = true
-                            receive(event)
-                            self.error = "Could not save to the chosen location. Your prepared projects are safe in the folder shown by Show prepared folder. \(error.localizedDescription)"
+                            exportTask = nil
+                            if !cancelled {
+                                // Keep the complete private copy available for recovery.
+                                retainForRecovery = true
+                                receive(event)
+                                self.error = "Could not save to the chosen location. Your prepared projects are safe in the folder shown by Show prepared folder. \(error.localizedDescription)"
+                            }
                         }
                     } else if let job, let original = job.original, event["type"] as? String == "verified" {
+                        do {
+                            try job.exportVerificationCSV(from: job.work, to: original)
+                        } catch {
+                            self.error = "Verified warp settings, but could not update Warp timing review.csv: \(error.localizedDescription)"
+                        }
                         receive(SandboxJob.remap(event, from: job.work, to: original))
+                    } else if let job {
+                        let visibleTarget = job.original ?? destination ?? job.work
+                        receive(SandboxJob.remap(event, from: job.work, to: visibleTarget))
                     } else {
                         receive(event)
                     }
@@ -249,7 +269,7 @@ struct TrackItem: Identifiable {
                 status = "Stopped. Your original audio is safe."
                 for index in tracks.indices where tracks[index].status == "Analyzing" { tracks[index].status = "Queued" }
             } else if task.terminationStatus != 0 && self.error == nil {
-                self.error = "The engine stopped before finishing. You can open the diagnostic log from Help."
+                self.error = "The engine stopped before finishing. You can open the diagnostic log from About & credits."
                 status = "Preparation needs attention."
             }
         }
@@ -314,7 +334,17 @@ struct TrackItem: Identifiable {
         if let output { NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: output.path) }
     }
     func openLog() {
-        if let diagnosticURL { NSWorkspace.shared.open(diagnosticURL) }
+        let fallback = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("com.vrcg.ablewarp/engine.log")
+        let target = diagnosticURL ?? (FileManager.default.fileExists(atPath: fallback.path) ? fallback : nil)
+        if let target { NSWorkspace.shared.open(target) }
+    }
+    func displayPath(_ url: URL?) -> String {
+        guard let path = url?.path else { return "Choose audio to set the destination" }
+        let userHome = "/Users/\(NSUserName())"
+        if path == userHome { return "~" }
+        if path.hasPrefix(userHome + "/") { return "~" + path.dropFirst(userHome.count) }
+        return path
     }
 }
 
@@ -507,7 +537,7 @@ struct ContentView: View {
                     Image(systemName: "folder").foregroundStyle(muted)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Save to").font(.system(size: 11, weight: .medium)).foregroundStyle(muted)
-                        Text(model.destination?.path.replacingOccurrences(of: NSHomeDirectory(), with: "~") ?? "Choose audio to set the destination")
+                        Text(model.displayPath(model.destination))
                             .font(.system(size: 11)).lineLimit(1).truncationMode(.middle).help(model.destination?.path ?? "")
                     }
                     Spacer()

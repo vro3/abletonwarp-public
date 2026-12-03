@@ -2,7 +2,7 @@
 
 Able Warp is a free macOS app, bundle ID `com.vrcg.ablewarp`, Apple ID `6842286394`.
 The App Store Connect record is [here](https://appstoreconnect.apple.com/apps/6842286394/distribution).
-Version 1.0 uses build 3. The source listing is `listing.json`; the screenshot
+Version 1.0 uses build 4. The source listing is `listing.json`; the screenshot
 renderer reads the actual SwiftUI views and includes no personal recordings.
 
 ## Build
@@ -37,7 +37,7 @@ Matching FFmpeg source and third-party notices are included inside the app.
 
 - Six existing Python tests pass.
 - Native file tests cover same-name inputs, source bytes, non-overwrite export,
-  path remapping, verification staging, and cancellation.
+  path remapping, verification staging, CSV refresh, and cancellation.
 - An Apple Development signed sandbox probe processed the original synthetic
   105 BPM recording, generated projects, and exported them inside its container.
   A read of the separately created outside-container fixture was denied.
